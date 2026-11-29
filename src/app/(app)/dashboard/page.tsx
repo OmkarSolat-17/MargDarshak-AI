@@ -153,17 +153,24 @@ export default function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">
           <Stat
-            label="Target role"
-            value={target ? `${targetMatch?.score ?? 0}%` : "—"}
-            hint={target ? `${target.title} · ${targetMatch?.coverage ?? 0}% coverage` : "No target set yet"}
+            label="Target role fit"
+            value={target ? `${targetMatch?.fit ?? 0} / ${targetMatch?.readiness ?? 0}` : "—"}
+            hint={target ? `${target.title} · fit vs readiness` : "No target set yet"}
+            tone={(targetMatch?.fit ?? 0) >= 65 ? "good" : "warn"}
           />
         </Card>
         <Card className="p-5">
           <Stat
-            label="Time to ready"
-            value={targetMatch ? `${targetMatch.weeksToReady}w` : "—"}
-            hint={targetMatch ? `~${targetMatch.hoursToReady}h at ${profile.hoursPerWeek}h/week` : ""}
-            tone={targetMatch && targetMatch.weeksToReady <= 16 ? "good" : "warn"}
+            label="Current stage"
+            value={targetMatch?.stageLabel ?? "—"}
+            hint={
+              gap && roadmap
+                ? `${roadmap.horizon.weeks}w takes you to ${roadmap.horizon.stageAtEnd}`
+                : targetMatch
+                  ? `~${targetMatch.weeksToReady}w to entry-ready`
+                  : ""
+            }
+            tone={targetMatch && targetMatch.readiness >= 46 ? "good" : "warn"}
           />
         </Card>
         <Card className="p-5">
@@ -319,15 +326,24 @@ export default function DashboardPage() {
                         {isTarget && <Badge tone="volt">target</Badge>}
                       </div>
                       <div className="mt-0.5 truncate text-[11.5px] text-mist-500">
-                        ₹{role.salary.entry[0]}–{role.salary.entry[1]} LPA entry · {m.weeksToReady} weeks out
+                        {m.stageLabel} · ₹{role.salary.entry[0]}–{role.salary.entry[1]} LPA entry
                       </div>
                     </div>
-                    <div className="shrink-0 text-right">
-                      <div className="font-mono text-lg font-semibold leading-none text-white">{m.score}</div>
-                      <div className="text-[10px] uppercase tracking-wider text-mist-500">match</div>
+                    <div className="flex shrink-0 gap-3 text-right">
+                      <div>
+                        <div className="font-mono text-lg font-semibold leading-none text-volt-300">{m.fit}</div>
+                        <div className="text-[9.5px] uppercase tracking-wider text-mist-500">fit</div>
+                      </div>
+                      <div>
+                        <div className="font-mono text-lg font-semibold leading-none text-aqua-400">{m.readiness}</div>
+                        <div className="text-[9.5px] uppercase tracking-wider text-mist-500">ready</div>
+                      </div>
                     </div>
                   </div>
-                  <Meter className="mt-2.5" value={m.score} tone={m.score >= 65 ? "good" : m.score >= 45 ? "volt" : "warn"} />
+                  <div className="mt-2.5 flex gap-1.5">
+                    <Meter value={m.fit} tone="volt" />
+                    <Meter value={m.readiness} tone={m.readiness >= 46 ? "good" : "warn"} />
+                  </div>
                 </Link>
               );
             })}

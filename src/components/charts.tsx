@@ -11,12 +11,17 @@ import {
   PolarRadiusAxis,
   Radar,
   RadarChart,
+  ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Bar,
   BarChart,
+  Scatter,
+  ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
+  ZAxis,
 } from "recharts";
 
 const AXIS = { fill: "#6b7490", fontSize: 10 };
@@ -174,6 +179,112 @@ export function GapBars({
           ))}
         </Bar>
       </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export interface QuadrantPoint {
+  roleId: string;
+  title: string;
+  fit: number;
+  readiness: number;
+  quadrant: string;
+  isTarget: boolean;
+  weeks: number;
+}
+
+/**
+ * The career map: every role plotted on fit (y) against readiness (x).
+ * Four quadrants answer "where do I belong?" in one glance — which a single
+ * ranked list never can.
+ */
+export function QuadrantMap({
+  data,
+  height = 420,
+  onSelect,
+}: {
+  data: QuadrantPoint[];
+  height?: number;
+  onSelect?: (roleId: string) => void;
+}) {
+  const colour = (q: string, target: boolean) => {
+    if (target) return "#ffffff";
+    return q === "pursue-now"
+      ? "#34d399"
+      : q === "build-toward"
+        ? "#818cf8"
+        : q === "quick-win"
+          ? "#fbbf24"
+          : "#4b5367";
+  };
+
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <ScatterChart margin={{ top: 14, right: 18, bottom: 26, left: 2 }}>
+        {/* quadrant washes */}
+        <ReferenceArea x1={45} x2={100} y1={55} y2={100} fill="#34d399" fillOpacity={0.055} />
+        <ReferenceArea x1={0} x2={45} y1={55} y2={100} fill="#818cf8" fillOpacity={0.055} />
+        <ReferenceArea x1={45} x2={100} y1={0} y2={55} fill="#fbbf24" fillOpacity={0.045} />
+        <CartesianGrid stroke="#1b2032" />
+        <XAxis
+          type="number"
+          dataKey="readiness"
+          name="Readiness"
+          domain={[0, 100]}
+          tick={AXIS}
+          axisLine={false}
+          tickLine={false}
+          label={{ value: "READINESS  →  how far along you are", position: "insideBottom", offset: -14, fill: "#6b7490", fontSize: 10 }}
+        />
+        <YAxis
+          type="number"
+          dataKey="fit"
+          name="Fit"
+          domain={[0, 100]}
+          tick={AXIS}
+          axisLine={false}
+          tickLine={false}
+          width={40}
+          label={{ value: "FIT  →  how right it is for you", angle: -90, position: "insideLeft", offset: 14, fill: "#6b7490", fontSize: 10 }}
+        />
+        <ZAxis type="number" dataKey="z" range={[70, 260]} />
+        <ReferenceLine x={45} stroke="#343b52" strokeDasharray="4 4" />
+        <ReferenceLine y={55} stroke="#343b52" strokeDasharray="4 4" />
+        <Tooltip
+          cursor={{ strokeDasharray: "3 3", stroke: "#343b52" }}
+          content={({ active, payload }) => {
+            if (!active || !payload?.length) return null;
+            const p = payload[0].payload as QuadrantPoint;
+            return (
+              <div className="rounded-lg border border-ink-600 bg-ink-900/95 px-3 py-2 shadow-xl backdrop-blur">
+                <div className="text-[12px] font-semibold text-white">{p.title}</div>
+                <div className="mt-1 font-mono text-[11px] text-mist-300">
+                  fit {p.fit} · readiness {p.readiness}
+                </div>
+                <div className="mt-0.5 text-[10.5px] text-mist-500">~{p.weeks} weeks to entry-ready</div>
+              </div>
+            );
+          }}
+        />
+        <Scatter
+          data={data.map((d) => ({ ...d, z: d.isTarget ? 3 : 1 }))}
+          onClick={(e: unknown) => {
+            const pt = e as { payload?: QuadrantPoint };
+            if (pt?.payload && onSelect) onSelect(pt.payload.roleId);
+          }}
+          cursor="pointer"
+        >
+          {data.map((d) => (
+            <Cell
+              key={d.roleId}
+              fill={colour(d.quadrant, d.isTarget)}
+              fillOpacity={d.isTarget ? 1 : 0.82}
+              stroke={d.isTarget ? "#6366f1" : "transparent"}
+              strokeWidth={d.isTarget ? 3 : 0}
+            />
+          ))}
+        </Scatter>
+      </ScatterChart>
     </ResponsiveContainer>
   );
 }

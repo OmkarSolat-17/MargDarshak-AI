@@ -116,25 +116,29 @@ export default function RolePage({ params }: { params: Promise<{ roleId: string 
 
             <div className="mt-5 rounded-xl border border-volt-500/25 bg-volt-500/[0.06] p-4">
               <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-volt-300">
-                Why you scored {match.score}
+                Why {match.fit} fit / {match.readiness} readiness
               </div>
               <p className="text-[13.5px] leading-relaxed text-mist-200">{match.rationale}</p>
             </div>
           </div>
 
-          <div className="flex w-full flex-col items-center gap-3 lg:w-56">
-            <div className="text-center">
-              <div
-                className={cn(
-                  "font-mono text-6xl font-bold leading-none",
-                  match.score >= 65 ? "text-emerald-300" : match.score >= 45 ? "text-volt-300" : "text-amber-300",
-                )}
-              >
-                {match.score}
+          <div className="flex w-full flex-col items-center gap-3 lg:w-60">
+            <div className="grid w-full grid-cols-2 gap-2">
+              <div className="rounded-xl border border-volt-500/30 bg-volt-500/[0.07] py-3 text-center">
+                <div className="font-mono text-3xl font-bold leading-none text-volt-300">{match.fit}</div>
+                <div className="mt-1 text-[9.5px] uppercase tracking-[0.14em] text-mist-500">fit</div>
               </div>
-              <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-mist-500">match score</div>
-              <div className="mt-1 font-mono text-[10.5px] text-mist-600">
+              <div className="rounded-xl border border-aqua-500/30 bg-aqua-500/[0.07] py-3 text-center">
+                <div className="font-mono text-3xl font-bold leading-none text-aqua-400">{match.readiness}</div>
+                <div className="mt-1 text-[9.5px] uppercase tracking-[0.14em] text-mist-500">readiness</div>
+              </div>
+            </div>
+            <div className="w-full rounded-lg border border-ink-600 bg-ink-850 px-3 py-2 text-center">
+              <div className="text-[10px] uppercase tracking-wider text-mist-500">Current stage</div>
+              <div className="text-[13px] font-semibold text-white">{match.stageLabel}</div>
+              <div className="mt-0.5 font-mono text-[10px] text-mist-600">
                 confidence {Math.round(match.confidence * 100)}%
+                {match.blockerPenalty > 0 ? ` · blocker −${match.blockerPenalty}%` : ""}
               </div>
             </div>
             <button
@@ -184,8 +188,8 @@ export default function RolePage({ params }: { params: Promise<{ roleId: string 
       <Card className="p-5">
         <SectionTitle
           eyebrow="Explainability"
-          title="Anatomy of the score"
-          sub="Three weighted terms, then a penalty for any must-have skill you're less than halfway to. Nothing here is a black box."
+          title="Anatomy of the fit score"
+          sub="Four weighted terms decide whether this is the right direction for you — independent of how far along you are. Readiness is measured separately below, so being early never gets mistaken for being wrong."
         />
         <div className="grid gap-4 lg:grid-cols-3">
           {match.components.map((c) => (
@@ -247,6 +251,97 @@ export default function RolePage({ params }: { params: Promise<{ roleId: string 
           </div>
         </div>
       </Card>
+
+      {/* --------------------------------------------------- stage ladder */}
+      <Card className="p-5">
+        <SectionTitle
+          eyebrow="The honest timeline"
+          title="You don't arrive all at once"
+          sub="Each stage unlocks a different kind of opportunity. Aim at the next threshold, not the finish line — that's what makes a long path survivable."
+        />
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {gap.stages.map((s) => {
+            const isNow = s.stage.id === gap.stageNow.id;
+            const within = !s.reached && s.weeks > 0 && s.weeks <= (state?.profile.horizonWeeks ?? 16);
+            return (
+              <div
+                key={s.stage.id}
+                className={cn(
+                  "rounded-xl border p-3.5",
+                  s.reached
+                    ? "border-emerald-400/35 bg-emerald-400/[0.06]"
+                    : within
+                      ? "border-volt-500/45 bg-volt-500/[0.07]"
+                      : "border-ink-600 bg-ink-850",
+                )}
+              >
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.stage.color }} />
+                  <span className="text-[12.5px] font-semibold text-white">{s.stage.label}</span>
+                </div>
+                <div className="mt-1.5 font-mono text-[11px] text-mist-400">
+                  {s.reached ? (
+                    <span className="text-emerald-300">reached</span>
+                  ) : s.weeks > 0 ? (
+                    <>
+                      {s.weeks}w · {s.hours}h
+                    </>
+                  ) : (
+                    <span className="text-mist-600">beyond this role&apos;s vector</span>
+                  )}
+                </div>
+                {isNow && (
+                  <div className="mt-1.5">
+                    <Badge tone="volt">you are here</Badge>
+                  </div>
+                )}
+                {within && !s.reached && (
+                  <div className="mt-1.5">
+                    <Badge tone="good">within your horizon</Badge>
+                  </div>
+                )}
+                <p className="mt-2 text-[10.5px] leading-snug text-mist-500">{s.stage.unlocks}</p>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      {/* --------------------------------------------- existing foundation */}
+      {gap.existing.length > 0 && (
+        <Card className="p-5">
+          <SectionTitle
+            eyebrow="Give yourself credit"
+            title="What you already have for this role"
+            sub="Partial progress is still progress — and it's counted in your readiness score."
+          />
+          <p
+            className="mb-4 text-[13.5px] leading-relaxed text-mist-300"
+            dangerouslySetInnerHTML={{
+              __html: gap.foundationSummary.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white">$1</strong>'),
+            }}
+          />
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {gap.existing.map((e) => (
+              <div key={e.skillId} className="rounded-xl border border-ink-600 bg-ink-850 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-[12.5px] font-medium text-mist-100">{e.name}</span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {e.verified && <Badge tone="good">verified</Badge>}
+                    <span className="font-mono text-[11px] text-mist-400">
+                      {e.level}/{e.target}
+                    </span>
+                  </div>
+                </div>
+                <Meter className="mt-2" value={e.attainment * 100} tone={e.attainment >= 0.9 ? "good" : "volt"} />
+                <div className="mt-1 text-right font-mono text-[10px] text-mist-600">
+                  {Math.round(e.attainment * 100)}% of the bar
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {/* ------------------------------------------------------- visuals */}
       <div className="grid gap-4 lg:grid-cols-2">

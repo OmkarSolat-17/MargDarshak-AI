@@ -11,6 +11,7 @@ import {
   Clock,
   Download,
   ExternalLink,
+  Flag,
   Hammer,
   Layers,
   Lock,
@@ -18,7 +19,7 @@ import {
   Sliders,
 } from "lucide-react";
 import { useApp } from "@/components/providers";
-import { Badge, Card, Empty, Meter, SectionTitle, Skeleton, cn } from "@/components/ui";
+import { Badge, Card, Empty, Meter, SectionTitle, Skeleton, Tooltip, cn } from "@/components/ui";
 import { PROJECT_BY_ID } from "@/lib/data/projects";
 import { CATEGORY_META, SKILL_BY_ID, type SkillCategory } from "@/lib/data/skills";
 
@@ -120,7 +121,30 @@ export default function RoadmapPage() {
             <Markdownish text={roadmap.narrative} />
           </div>
 
-          <div className="mt-5 flex items-center gap-3">
+          {/* What this horizon actually buys — the headline a student can act on */}
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-aqua-500/25 bg-aqua-500/[0.06] p-4">
+            <Flag className="h-4 w-4 shrink-0 text-aqua-400" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-aqua-400">
+                What your {roadmap.horizon.weeks} weeks buy you
+              </div>
+              <div className="mt-0.5 text-[13.5px] text-mist-200">
+                <strong className="text-white">{roadmap.horizon.stageNow}</strong>
+                <ArrowRight className="mx-1.5 inline h-3 w-3 text-mist-500" />
+                <strong className="text-white">{roadmap.horizon.stageAtEnd}</strong>
+                {roadmap.horizon.lifts ? (
+                  <span className="text-mist-400"> — {roadmap.horizon.unlocks.toLowerCase()}</span>
+                ) : (
+                  <span className="text-mist-400">
+                    {" "}
+                    — not a new stage, but it clears the gaps blocking everything after.
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center gap-3">
             <Meter value={pct} tone={pct >= 60 ? "good" : "volt"} className="!h-2" />
             <span className="shrink-0 font-mono text-[11px] text-mist-400">
               {doneTasks}/{totalTasks} tasks
@@ -284,6 +308,11 @@ export default function RoadmapPage() {
                               <Badge tone={s.tier === "critical" ? "bad" : s.tier === "important" ? "warn" : "neutral"}>
                                 {s.tier}
                               </Badge>
+                              {s.partial && (
+                                <Tooltip text="Your horizon doesn't fit this skill's full target, so the plan takes it as far as the time allows rather than pretending otherwise.">
+                                  <Badge tone="warn">horizon-capped</Badge>
+                                </Tooltip>
+                              )}
                             </div>
                             <div className="flex items-center gap-2 font-mono text-[11px] text-mist-400">
                               <span>
@@ -458,6 +487,29 @@ export default function RoadmapPage() {
             );
           })}
         </div>
+      )}
+
+      {/* ------------------------------------------------ beyond the horizon */}
+      {roadmap.horizon.deferred.length > 0 && (
+        <Card className="border-dashed p-5">
+          <SectionTitle
+            eyebrow={`${roadmap.horizon.deferred.length} skills · ${roadmap.horizon.deferred.reduce((s, d) => s + d.hours, 0)}h`}
+            title="Beyond your horizon — deliberately, not accidentally"
+            sub={`These are real requirements for this role that ${roadmap.horizon.weeks} weeks at ${roadmap.hoursPerWeek}h cannot honestly cover. Most tools quietly promise everything; we'd rather name what's left. Closing all of it takes about ${roadmap.horizon.weeksForEverything} weeks at this pace.`}
+          />
+          <div className="flex flex-wrap gap-2">
+            {roadmap.horizon.deferred.map((d) => (
+              <span key={d.skillId} className="chip !border-dashed">
+                {d.name}
+                <span className="font-mono text-mist-600">{d.hours}h</span>
+              </span>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px] text-mist-400">
+            <Sliders className="h-3.5 w-3.5 text-mist-500" />
+            Raise your weekly hours or extend the horizon above and these move into the plan automatically.
+          </div>
+        </Card>
       )}
     </div>
   );
