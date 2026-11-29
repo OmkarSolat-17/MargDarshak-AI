@@ -7,6 +7,7 @@ import { ArrowRight, Compass, Filter, Map, Search, Sparkles, Target, TrendingUp 
 import { useApp } from "@/components/providers";
 import { Badge, Card, Empty, Meter, SectionTitle, Skeleton, cn } from "@/components/ui";
 import { QuadrantMap } from "@/components/charts";
+import { RoleSynthesizer } from "@/components/RoleSynthesizer";
 import { ROLE_BY_ID, ROLE_FAMILIES, SALARY_NOTE } from "@/lib/data/roles";
 import { QUADRANT_META, type Quadrant } from "@/lib/ai/match";
 
@@ -121,6 +122,8 @@ export default function CareersPage() {
           </div>
         }
       />
+
+      <RoleSynthesizer />
 
       {/* ------------------------------------------------------------- map */}
       {view === "map" && (

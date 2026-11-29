@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Map as MapIcon,
   MessageSquareText,
+  Mic,
   ScanSearch,
   Sparkles,
   Target,
@@ -26,7 +27,9 @@ const NAV = [
   { href: "/careers", label: "Careers", icon: Compass, hint: "What fits you" },
   { href: "/roadmap", label: "Roadmap", icon: MapIcon, hint: "What to do next" },
   { href: "/jd-fit", label: "Job Fit", icon: ScanSearch, hint: "Should I apply?" },
+  { href: "/interview", label: "Mock Interview", icon: Mic, hint: "Rehearse and get graded" },
   { href: "/mentor", label: "Mentor", icon: MessageSquareText, hint: "Ask anything" },
+  { href: "/ai", label: "AI Inside", icon: Cpu, hint: "What the AI actually does" },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
