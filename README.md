@@ -54,6 +54,7 @@ Everything here is built on that premise.
 
 | Surface | What it gives the student |
 |---|---|
+| **Guided discovery** 🌟 | For “Career Goal: Not sure” — forced choices between *pairs of real work*, adaptively selected, inferring your interests from behaviour rather than self-labelling |
 | **Onboarding** | Resume (PDF/text) + public GitHub → skill signals **with quoted evidence** and a confidence per skill |
 | **Adaptive assessment** | Real 2-parameter-logistic IRT test. Each question chosen by maximum Fisher information at your current ability estimate. Converges in ~12 min |
 | **Career discovery** | 24 roles plotted on a **Fit × Readiness map** with four honest quadrants. Being early is not the same as being wrong |
@@ -187,7 +188,7 @@ Competitive — so a 12-week plan reports what it actually achieves.
 ```
 ┌──────────────────────── Next.js 15 App Router ────────────────────────┐
 │  UI (React 19, Tailwind v4, Recharts)                                  │
-│   /dashboard /onboarding /assessment /careers /roadmap                 │
+│   /discover /onboarding /assessment /careers /roadmap /dashboard       │
 │   /jd-fit /interview /mentor /ai                                       │
 │                     GET /api/state  ← one call returns everything      │
 │  ┌────────────────────────────▼────────────────────────────────────┐   │
@@ -195,7 +196,7 @@ Competitive — so a 12-week plan reports what it actually achieves.
 │  │  embed → extract → profile (evidence fusion + prereq credit)     │   │
 │  │  irt ─────────────────────▶   │                                  │   │
 │  │  github ──────────────────▶   ▼                                  │   │
-│  │            match → gap → stages → planner → diff                 │   │
+│  │   discover ─▶  match → gap → stages → planner → diff                 │   │
 │  │                     └──▶ readiness   jdfit                       │   │
 │  └────────────────────────────┬────────────────────────────────────┘   │
 │                    mentor · synthesize · interview                     │
@@ -304,7 +305,7 @@ external AI service is contacted at all.
 | **Product Functionality & Implementation** | 25% | Nine working surfaces, raw resume text → exportable week-by-week plan. Strict TypeScript, clean production build, integrity-audited data |
 | **AI Integration & Effectiveness** | 20% | 7 deterministic algorithms + 3 genuinely generative features, every touchpoint mapped and justified on **/ai**, with labelled fallbacks |
 | **UI/UX** | 15% | One-click demo, Fit × Readiness map, live recomputation on every slider, keyboard-driven assessment, explainability surfaced rather than hidden |
-| **Innovation & Originality** | 10% | Open-world role synthesis, two-axis career map, return-on-hours ranking, set-cover project selection, visible plan diffing, a JD analyser that tells you *not* to apply |
+| **Innovation & Originality** | 10% | Open-world role synthesis, two-axis career map, adaptive forced-choice discovery, return-on-hours ranking, set-cover project selection, visible plan diffing, a JD analyser that tells you *not* to apply |
 | **Working Demonstration** | 15% | Video linked at the top; `DEMO_SCRIPT.md` is the shot-by-shot script |
 
 ---
@@ -320,6 +321,9 @@ external AI service is contacted at all.
 * **Synthesised roles are model output.** Validated against our taxonomy and
   clamped, but the salary and demand figures in them are a model’s estimate and
   the UI says so.
+* **Discovery infers preference, not aptitude.** Ten forced choices can narrow a
+  field; they cannot decide a career. The UI says so, and reports its own
+  confidence.
 * **Anonymous sessions.** A cookie identifies you; clearing it starts you fresh.
   Deliberate for a hackathon build.
 

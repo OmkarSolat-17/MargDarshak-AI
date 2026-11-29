@@ -6,7 +6,7 @@ import { useState } from "react";
 import {
   Compass,
   LayoutDashboard,
-  Map as MapIcon,
+  Map,
   MessageSquareText,
   Mic,
   ScanSearch,
@@ -15,6 +15,7 @@ import {
   RotateCcw,
   PlayCircle,
   Menu,
+  Route,
   X,
   Cpu,
 } from "lucide-react";
@@ -24,8 +25,9 @@ import { Badge, cn, Ring } from "./ui";
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "Where you stand" },
   { href: "/assessment", label: "Assessment", icon: Target, hint: "Verify your level" },
-  { href: "/careers", label: "Careers", icon: Compass, hint: "What fits you" },
-  { href: "/roadmap", label: "Roadmap", icon: MapIcon, hint: "What to do next" },
+  { href: "/discover", label: "Discover", icon: Compass, hint: "Not sure yet? Start here" },
+  { href: "/careers", label: "Careers", icon: Map, hint: "What fits you" },
+  { href: "/roadmap", label: "Roadmap", icon: Route, hint: "What to do next" },
   { href: "/jd-fit", label: "Job Fit", icon: ScanSearch, hint: "Should I apply?" },
   { href: "/interview", label: "Mock Interview", icon: Mic, hint: "Rehearse and get graded" },
   { href: "/mentor", label: "Mentor", icon: MessageSquareText, hint: "Ask anything" },

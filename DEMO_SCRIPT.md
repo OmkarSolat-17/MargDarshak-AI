@@ -44,7 +44,23 @@ Click **Example 2**.*
 
 ---
 
-### 0:40 – 1:05 · Evidence, not self-report (Onboarding)
+### 0:40 – 0:55 · "I don't know what I want" (Discover)
+
+*Sidebar → **Discover**. Click through three or four pairs.*
+
+> "Their first example has a student whose career goal is literally 'not sure'.
+> Checkboxes don't help someone who's never seen what these jobs look like on a
+> Tuesday — so we show pairs of real work and infer preference from behaviour.
+> Each pair is picked to best separate the careers still in contention, and
+> you can see the leaderboard moving underneath."
+
+*Point at "Genuinely no preference — skip this one".*
+
+> "And indifference is recorded as indifference, not forced into a signal."
+
+---
+
+### 0:55 – 1:15 · Evidence, not self-report (Onboarding)
 
 *Sidebar → **Load demo student** (faster than typing). Then go to **Onboarding**
 and click **Use a sample** so the extraction report renders.*
@@ -61,7 +77,7 @@ and click **Use a sample** so the extraction report renders.*
 
 ---
 
-### 1:05 – 1:25 · The assessment
+### 1:15 – 1:30 · The assessment
 
 *Go to **Assessment** → Start. Answer two or three.*
 
@@ -168,6 +184,7 @@ and click **Use a sample** so the extraction report renders.*
 ## Shot checklist
 
 - [ ] Scenario runner showing brief-expected vs produced, side by side
+- [ ] Discover: a pair choice + the live leaderboard shifting
 - [ ] A `semantic` tag in the extraction report
 - [ ] Live θ / SE / info strip during the assessment
 - [ ] The Fit × Readiness quadrant map
