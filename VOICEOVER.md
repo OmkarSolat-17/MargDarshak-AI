@@ -13,7 +13,7 @@ deliberate — let the UI breathe, especially while the AI features run.
 | 1 | **0:00** | 17.7s | Landing | `01-problem.mp3` |
 | 2 | **0:19** | 21.9s | Dashboard → Scenario runner | `02-scenarios.mp3` |
 | 3 | **0:42** | 16.0s | Discover | `03-discover.mp3` |
-| 4 | **1:00** | 21.9s | Onboarding — extraction report | `04-resume.mp3` |
+| 4 | **1:00** | 21.9s | Import Evidence — extraction report | `04-resume.mp3` |
 | 5 | **1:23** | 19.9s | Assessment | `05-assessment.mp3` |
 | 6 | **1:44** | 21.1s | Careers — quadrant map | `06-careers.mp3` |
 | 7 | **2:07** | 27.3s | Careers — role synthesis | `07-synthesis.mp3` |

@@ -63,10 +63,10 @@ Click **Example 2**.*
 
 ---
 
-### 0:55 – 1:15 · Evidence, not self-report (Onboarding)
+### 0:55 – 1:15 · Evidence, not self-report (Import Evidence)
 
-*Sidebar → **Load demo student** (faster than typing). Then go to **Onboarding**
-and click **Use a sample** so the extraction report renders.*
+*Sidebar → **Load demo student** (faster than typing). Then sidebar → **Import Evidence**
+(under “Where I stand”) and click **Use a sample** so the extraction report renders.*
 
 > "It reads a resume the way a recruiter does — it scores *claim strength*.
 > 'Built six React components used daily by forty staff' weighs far more than

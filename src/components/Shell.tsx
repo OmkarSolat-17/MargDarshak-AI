@@ -11,6 +11,7 @@ import {
   Mic,
   ScanSearch,
   Target,
+  Upload,
   RotateCcw,
   PlayCircle,
   Menu,
@@ -42,6 +43,10 @@ const NAV_GROUPS: {
     label: "Where I stand",
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "Your readiness, measured" },
+      // Onboarding was reachable only from the landing page and from empty
+      // states that vanish once a profile exists — a dead end for anyone who
+      // wanted to re-import a resume or a GitHub handle.
+      { href: "/onboarding", label: "Import Evidence", icon: Upload, hint: "Resume, GitHub, your hours" },
       { href: "/assessment", label: "Assessment", icon: Target, hint: "Verify it, don't claim it" },
     ],
   },
