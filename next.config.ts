@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Self-contained server bundle, so the Docker image needs no node_modules.
-  output: "standalone",
+  // Standalone is for the Docker image, which then needs no node_modules.
+  // Vercel builds with its own output pipeline, so leave it alone there.
+  output: process.env.VERCEL ? undefined : "standalone",
   // unpdf is CJS-heavy; keep it out of the bundler.
   serverExternalPackages: ["unpdf"],
   // The sandbox preview is served from https://{port}-{sandboxId}.e2b.app
