@@ -232,10 +232,10 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
       // second or two — so retry briefly, then fail over to the next
       // preferred model before giving up on the generative layer entirely.
       let attempt = 0;
-      while (TRANSIENT.has(res.status) && attempt < 3) {
+      while (TRANSIENT.has(res.status) && attempt < 2) {
         attempt++;
-        await sleep(400 * attempt);
-        if (attempt === 3) {
+        await sleep(350 * attempt);
+        if (attempt === 2) {
           const alt = await nextGoogleModel(key, model);
           if (alt && alt !== model) {
             console.warn(`[trajectory] ${model} unavailable, failing over to ${alt}`);

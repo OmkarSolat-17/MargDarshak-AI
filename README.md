@@ -77,7 +77,7 @@ Everything here is built on that premise.
 > deterministically; judgement that genuinely needs a language model gets one.
 > A career recommendation you cannot audit is one you should not trust.
 
-### Deterministic layer — 7 algorithms, always available
+### Deterministic layer — always available
 
 **1 · A hand-built semantic vector space** — `lib/ai/embed.ts`
 No embedding API, no model download. Unigrams + bigrams + character 4-grams,
@@ -126,6 +126,16 @@ of maxing one out. 35% of every week is reserved for building, not consuming.
 **7 · Greedy weighted set-cover** — project selection, fewest projects covering
 the most gap-priority mass per hour.
 
+**8 · Adaptive forced-choice discovery** — `lib/ai/discover.ts`
+Pair selection combines discrimination among the leading roles with an
+exploration bonus on dimensions we know least about. Pure discrimination kept
+re-probing what it already understood; a student who'd have loved AI work was
+never once asked about it.
+
+**9 · Resume claim-risk cross-check** — `lib/ai/resume.ts`
+A join between what the resume claims and what the assessment proved. No
+standalone resume tool can run this, because none of them tested you.
+
 ### Generative layer — 3 things code genuinely cannot do
 
 **🌟 Open-world role synthesis** — `lib/ai/synthesize.ts`
@@ -144,6 +154,11 @@ Questions written from your verified strengths, your critical gaps and your own
 roadmap projects, each with a one-line justification for why *you* are being
 asked it. Answers graded against a four-part rubric with a model answer.
 
+**Resume bullet rewriting** — `lib/ai/resume.ts`
+Outcome-first rewrites under a hard rule: never invent an achievement. Where a
+number is missing it returns a bracketed placeholder naming what to measure.
+Inflating a student's resume is how you get them caught in the room.
+
 **Grounded mentor** — `lib/ai/mentor.ts`
 A grounding block is assembled from the engine, then the model rewrites the
 engine’s own draft under a strict no-invented-numbers rule. **The mentor UI has
@@ -154,6 +169,7 @@ a toggle that shows you the raw block.**
 | Generative feature | Deterministic fallback |
 |---|---|
 | Role synthesis | Vector-space blend of the nearest known roles |
+| Resume rewriting | Rule-based: verb replacement, ownership voice, placeholder insertion |
 | Interview questions | Curated bank selected by the same profile signals |
 | Answer grading | Heuristic rubric: structure cues, quantification, ownership verbs, filler density |
 | Mentor | Embedding-based intent router answering from the engine |
@@ -189,14 +205,15 @@ Competitive — so a 12-week plan reports what it actually achieves.
 ┌──────────────────────── Next.js 15 App Router ────────────────────────┐
 │  UI (React 19, Tailwind v4, Recharts)                                  │
 │   /discover /onboarding /assessment /careers /roadmap /dashboard       │
-│   /jd-fit /interview /mentor /ai                                       │
+│   /resume /jd-fit /interview /mentor /ai                               │
 │                     GET /api/state  ← one call returns everything      │
 │  ┌────────────────────────────▼────────────────────────────────────┐   │
 │  │                    DETERMINISTIC ENGINE                          │   │
 │  │  embed → extract → profile (evidence fusion + prereq credit)     │   │
 │  │  irt ─────────────────────▶   │                                  │   │
 │  │  github ──────────────────▶   ▼                                  │   │
-│  │   discover ─▶  match → gap → stages → planner → diff                 │   │
+│  │   discover ─▶  match → gap → stages → planner → diff                 │
+│  │            resume · prep · jdfit · readiness                        │   │
 │  │                     └──▶ readiness   jdfit                       │   │
 │  └────────────────────────────┬────────────────────────────────────┘   │
 │                    mentor · synthesize · interview                     │
@@ -210,7 +227,7 @@ Competitive — so a 12-week plan reports what it actually achieves.
 ### Knowledge base (hand-authored, `src/lib/data/`)
 | File | Contents |
 |---|---|
-| `skills.ts` | **145 skills**, 170 prerequisite edges, 699 alias entries |
+| `skills.ts` | **145 skills**, 170 prerequisite edges, 741 alias entries |
 | `roles.ts` | **24 roles**, 323 weighted requirement entries, India salary bands |
 | `questions.ts` | **199 IRT-calibrated items** across 76 skills |
 | `projects.ts` | **36 portfolio projects** with explicit skill-coverage sets |
@@ -305,7 +322,7 @@ external AI service is contacted at all.
 | **Product Functionality & Implementation** | 25% | Nine working surfaces, raw resume text → exportable week-by-week plan. Strict TypeScript, clean production build, integrity-audited data |
 | **AI Integration & Effectiveness** | 20% | 7 deterministic algorithms + 3 genuinely generative features, every touchpoint mapped and justified on **/ai**, with labelled fallbacks |
 | **UI/UX** | 15% | One-click demo, Fit × Readiness map, live recomputation on every slider, keyboard-driven assessment, explainability surfaced rather than hidden |
-| **Innovation & Originality** | 10% | Open-world role synthesis, two-axis career map, adaptive forced-choice discovery, return-on-hours ranking, set-cover project selection, visible plan diffing, a JD analyser that tells you *not* to apply |
+| **Innovation & Originality** | 10% | Open-world role synthesis · two-axis career map · adaptive forced-choice discovery · resume claim-risk cross-check · return-on-hours ranking · set-cover project selection · visible plan diffing · a JD analyser that tells you *not* to apply |
 | **Working Demonstration** | 15% | Video linked at the top; `DEMO_SCRIPT.md` is the shot-by-shot script |
 
 ---

@@ -152,7 +152,27 @@ and click **Use a sample** so the extraction report renders.*
 
 ---
 
-### 2:40 – 2:55 · Mock interview
+### 2:35 – 2:48 · Resume Lab (the check nobody else can run)
+
+*Sidebar → **Resume Lab** → **Use the one on file**.*
+
+> "Generic resume tools can tell you a bullet is weak. They can't tell you
+> you've listed Docker and scored 22 on it — because they never tested you.
+> We hold both sides."
+
+*Point at **silent wins**.*
+
+> "Three skills she actually has and never wrote down. A recruiter search
+> won't find her on those — cheapest fix in the product."
+
+*Scroll to a rewrite with a `[X% — measure this]` placeholder.*
+
+> "And the rewrites are forbidden from inventing achievements. Missing number?
+> You get a placeholder telling you what to measure, not a fabricated metric."
+
+---
+
+### 2:48 – 2:58 · Mock interview
 
 *Go to **Mock Interview** → Start. Let one question render.*
 
@@ -166,7 +186,7 @@ and click **Use a sample** so the extraction report renders.*
 
 ---
 
-### 2:55 – 3:10 · AI Inside + close
+### 2:58 – 3:10 · AI Inside + close
 
 *Go to **AI Inside**. Click **Test round-trip**.*
 
@@ -192,6 +212,7 @@ and click **Use a sample** so the extraction report renders.*
 - [ ] Hours slider triggering the **plan diff** card
 - [ ] Mock interview question showing its "why you're being asked this"
 - [ ] A harsh grade with specific rewrite instructions
+- [ ] Resume Lab silent wins + a bracketed placeholder in a rewrite
 - [ ] `/ai` round-trip test going green
 
 ## 60-second cut, if you run out of time

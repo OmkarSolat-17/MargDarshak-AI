@@ -58,7 +58,7 @@ Return ONLY a JSON array of question objects, each:
   "kind": "behavioural" | "technical" | "system-design" | "project" | "role-fit",
   "question": "the question, asked exactly as an interviewer would say it",
   "because": "one sentence: why THIS candidate is being asked THIS, referencing their specific profile",
-  "lookingFor": ["3-4 things a strong answer contains"],
+  "lookingFor": ["3 short things a strong answer contains, max 14 words each"],
   "skillId": "optional skill id from the provided list",
   "difficulty": "warm-up" | "standard" | "stretch"
 }
@@ -212,7 +212,7 @@ export async function generateQuestions(
       "",
       `Generate exactly ${count} questions as a JSON array.`,
     ].join("\n"),
-    maxTokens: 2200,
+    maxTokens: 1700,
     temperature: 0.7,
     json: true,
     timeoutMs: 40_000,

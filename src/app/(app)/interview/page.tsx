@@ -18,6 +18,7 @@ import {
 import { useApp } from "@/components/providers";
 import { Badge, Card, Empty, Meter, Ring, SectionTitle, cn } from "@/components/ui";
 import type { AnswerGrade, InterviewQuestion } from "@/lib/ai/interview";
+import { PrepPlan } from "@/components/PrepPlan";
 
 const KIND_TONE: Record<string, "volt" | "aqua" | "good" | "warn" | "neutral"> = {
   behavioural: "aqua",
@@ -29,6 +30,7 @@ const KIND_TONE: Record<string, "volt" | "aqua" | "good" | "warn" | "neutral"> =
 
 export default function InterviewPage() {
   const { state } = useApp();
+  const [tab, setTab] = useState<"prep" | "mock">("prep");
   const [questions, setQuestions] = useState<InterviewQuestion[] | null>(null);
   const [source, setSource] = useState<string>("");
   const [roleTitle, setRoleTitle] = useState("");
@@ -92,10 +94,44 @@ export default function InterviewPage() {
   const avg =
     answered > 0 ? Math.round(Object.values(grades).reduce((s, g) => s + g.score, 0) / answered) : 0;
 
+  const Tabs = () => (
+    <div className="mx-auto mb-4 flex max-w-3xl gap-1.5">
+      {(
+        [
+          ["prep", "Preparation plan"],
+          ["mock", "Mock interview"],
+        ] as const
+      ).map(([k, label]) => (
+        <button
+          key={k}
+          onClick={() => setTab(k)}
+          className={cn(
+            "rounded-lg border px-4 py-2 text-[12.5px] font-medium transition-colors",
+            tab === k
+              ? "border-volt-500/50 bg-volt-500/15 text-volt-200"
+              : "border-ink-600 text-mist-500 hover:text-mist-200",
+          )}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (tab === "prep") {
+    return (
+      <div className="mx-auto max-w-4xl">
+        <Tabs />
+        <PrepPlan />
+      </div>
+    );
+  }
+
   // ------------------------------------------------------------- intro
   if (!questions) {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
+        <Tabs />
         <Card className="relative overflow-hidden p-7">
           <div className="absolute -right-20 -top-24 h-56 w-56 rounded-full bg-volt-500/10 blur-3xl" />
           <div className="relative">

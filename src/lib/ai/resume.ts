@@ -128,7 +128,7 @@ function flagsFor(b: string): string[] {
 const REWRITE_SYSTEM = `You rewrite resume bullets for Indian engineering students applying to their first roles.
 
 Return ONLY a JSON array, one object per bullet given, in the same order:
-{ "rewritten": "...", "why": "one short sentence on what changed and why it matters" }
+{ "rewritten": "...", "why": "max 12 words on what changed" }
 
 ABSOLUTE RULES:
 - NEVER invent an achievement, metric, technology or outcome that is not in the original bullet. This is the most important rule.
@@ -222,7 +222,8 @@ export async function analyseResume(
   claimRisks.sort((a, b) => ({ high: 0, medium: 1, low: 2 })[a.severity] - ({ high: 0, medium: 1, low: 2 })[b.severity]);
 
   // ─────────────────────────────── 3. bullets
-  const rawBullets = splitBullets(text).slice(0, 8);
+  // Six is enough to teach the pattern, and keeps the round-trip under ~12s.
+  const rawBullets = splitBullets(text).slice(0, 6);
   const withFlags = rawBullets.map((b) => ({ b, flags: flagsFor(b) }));
   const stats = {
     words: text.split(/\s+/).filter(Boolean).length,
@@ -249,7 +250,7 @@ export async function analyseResume(
         "",
         "Return the JSON array now.",
       ].join("\n"),
-      maxTokens: 1800,
+      maxTokens: 1200,
       temperature: 0.4,
       json: true,
       timeoutMs: 40_000,
