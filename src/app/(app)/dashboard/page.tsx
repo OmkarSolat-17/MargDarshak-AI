@@ -80,7 +80,7 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-4xl space-y-4 pt-6">
         <Empty
           title="Nothing measured yet"
-          body="Trajectory works off evidence, so it needs something to read. Import a resume and a GitHub handle, load a fully-populated demo student, or run one of the problem statement's own examples."
+          body="Lakshya works off evidence, so it needs something to read. Import a resume and a GitHub handle, load a fully-populated demo student, or run one of the problem statement's own examples."
           action={
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/onboarding" className="btn btn-primary">
@@ -282,7 +282,7 @@ export default function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
           <SectionTitle
-            eyebrow="Trajectory"
+            eyebrow="Lakshya"
             title="Readiness over time"
             sub="Solid is what you've actually done. Dashed is where the plan takes you at 75% adherence."
           />

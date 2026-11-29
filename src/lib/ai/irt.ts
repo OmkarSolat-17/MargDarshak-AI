@@ -3,7 +3,7 @@
  *
  * Why not just ask "rate yourself 1-5"? Because self-report is the single
  * least reliable input in career tooling: students under-rate what they can do
- * and over-rate what they've only watched a tutorial about. Trajectory treats
+ * and over-rate what they've only watched a tutorial about. Lakshya treats
  * self-report as a *prior* and the adaptive quiz as *evidence*.
  *
  * Model:

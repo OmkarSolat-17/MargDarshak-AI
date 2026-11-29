@@ -60,7 +60,7 @@ export default function AiPage() {
       <SectionTitle
         eyebrow="AI transparency"
         title="Exactly what the AI does — and what it is not allowed to do"
-        sub="Trajectory is a hybrid system. Maths that should be auditable is computed deterministically; judgement that genuinely needs a language model gets one. This page exists because 'we used AI' is not a design decision, and a career recommendation you cannot audit is one you should not trust."
+        sub="Lakshya is a hybrid system. Maths that should be auditable is computed deterministically; judgement that genuinely needs a language model gets one. This page exists because 'we used AI' is not a design decision, and a career recommendation you cannot audit is one you should not trust."
       />
 
       {/* ------------------------------------------------------- live status */}

@@ -39,7 +39,7 @@ export function withSession<T>(
       return res;
     })
     .catch((err: Error) => {
-      console.error("[trajectory] route error:", err);
+      console.error("[lakshya] route error:", err);
       const res = NextResponse.json({ error: err.message || "Something went wrong" }, { status: 500 });
       res.cookies.set(COOKIE, session.userId, {
         httpOnly: true,

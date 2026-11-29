@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Trajectory — AI Career Development OS",
+  title: "Lakshya — AI-Powered Career Development Platform",
   description:
-    "Trajectory turns career confusion into a compiled, evidence-based plan: verified skill assessment, explainable role matching, and a prerequisite-aware learning roadmap.",
-  applicationName: "Trajectory",
+    "Lakshya turns career confusion into a target you can defend: verified skill assessment, explainable role matching, and a prerequisite-aware learning roadmap.",
+  applicationName: "Lakshya",
 };
 
 export const viewport: Viewport = {

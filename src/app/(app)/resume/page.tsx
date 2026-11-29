@@ -50,7 +50,7 @@ export default function ResumeLabPage() {
       <SectionTitle
         eyebrow="Resume Lab"
         title="The one resume check only this app can do"
-        sub="Generic resume tools can tell you a bullet is weak. They can't tell you that you've listed Docker and scored 22 on it — because they never tested you. Trajectory holds both sides of that comparison."
+        sub="Generic resume tools can tell you a bullet is weak. They can't tell you that you've listed Docker and scored 22 on it — because they never tested you. Lakshya holds both sides of that comparison."
       />
 
       <Card className="p-5">

@@ -1,7 +1,7 @@
 /**
  * Resume Lab.
  *
- * Trajectory already reads a resume to build the profile. The obvious missing
+ * Lakshya already reads a resume to build the profile. The obvious missing
  * half is giving something back — and there's one thing this product can do
  * that a standalone resume tool fundamentally cannot:
  *

@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
   const roadmap = generateRoadmap(profile, roleId);
   const md = roadmapToMarkdown(roadmap, profile);
-  const slug = `${(profile.name || "trajectory").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${roleId}-roadmap.md`;
+  const slug = `${(profile.name || "lakshya").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${roleId}-roadmap.md`;
 
   const res = new NextResponse(md, {
     headers: {

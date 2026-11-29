@@ -1,8 +1,10 @@
 <div align="center">
 
-# Trajectory
+# Lakshya
 
-### An AI Career Development OS that turns career confusion into a compiled, evidence-based plan.
+### **लक्ष्य** — Hindi for *“the target”.*
+
+### An AI-powered career development platform that turns career confusion into a target you can defend.
 
 **Submission for the UnsaidTalks “Build Your Career AI” Hackathon — 29 Nov 2026**
 
@@ -242,7 +244,7 @@ Competitive — so a 12-week plan reports what it actually achieves.
 
 ```bash
 git clone <this-repo>
-cd trajectory
+cd lakshya
 npm install
 npm run dev
 ```
@@ -281,7 +283,7 @@ also supported via a single env var.
 ### Deploying
 
 ```bash
-docker build -t trajectory . && docker run -p 3000:3000 -v trajectory-data:/data trajectory
+docker build -t lakshya . && docker run -p 3000:3000 -v lakshya-data:/data lakshya
 ```
 Or push to GitHub and point **Render → New → Blueprint** at the repo
 (`render.yaml` is included, with a persistent disk for SQLite).
@@ -356,6 +358,6 @@ external AI service is contacted at all.
 
 <div align="center">
 
-**Trajectory** — because “study harder” was never the advice anyone needed.
+**Lakshya** — because “study harder” was never the advice anyone needed.
 
 </div>

@@ -61,9 +61,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span className="pulse-ring absolute inset-0 rounded-lg border border-volt-400" />
           </div>
           <div>
-            <div className="text-[15px] font-bold leading-none tracking-tight text-white">Trajectory</div>
+            <div className="text-[15px] font-bold leading-none tracking-tight text-white">Lakshya</div>
             <div className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-mist-500">
-              Career Development OS
+              AI Career Platform
             </div>
           </div>
         </Link>

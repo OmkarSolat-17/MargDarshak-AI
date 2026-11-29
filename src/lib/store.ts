@@ -37,8 +37,8 @@ export interface DocStore {
 
 const SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const DATA_DIR =
-  process.env.TRAJECTORY_DATA_DIR ||
-  (SERVERLESS ? "/tmp/trajectory-data" : path.join(process.cwd(), "data"));
+  process.env.LAKSHYA_DATA_DIR ||
+  (SERVERLESS ? "/tmp/lakshya-data" : path.join(process.cwd(), "data"));
 
 // ───────────────────────────────────────────────────── node:sqlite backend
 
@@ -156,7 +156,7 @@ function jsonStore(file: string): DocStore {
       // Atomic-ish: never leave a half-written file behind a crash.
       renameSync(tmp, file);
     } catch (err) {
-      console.warn("[trajectory] could not persist store:", (err as Error).message);
+      console.warn("[lakshya] could not persist store:", (err as Error).message);
     }
   };
   const schedule = () => {
@@ -194,7 +194,7 @@ function jsonStore(file: string): DocStore {
 // ─────────────────────────────────────────────────────────────── singleton
 
 // Survive Next.js hot reloads, which re-evaluate modules on every edit.
-const GLOBAL_KEY = "__trajectory_store__";
+const GLOBAL_KEY = "__lakshya_store__";
 type GlobalWithStore = typeof globalThis & { [GLOBAL_KEY]?: DocStore };
 
 export function store(): DocStore {
@@ -202,9 +202,9 @@ export function store(): DocStore {
   if (g[GLOBAL_KEY]) return g[GLOBAL_KEY]!;
 
   mkdirSync(DATA_DIR, { recursive: true });
-  const db = tryOpenSqlite(path.join(DATA_DIR, "trajectory.db"));
-  const chosen = db ? sqliteStore(db) : jsonStore(path.join(DATA_DIR, "trajectory.json"));
-  console.log(`[trajectory] storage backend: ${chosen.backend}`);
+  const db = tryOpenSqlite(path.join(DATA_DIR, "lakshya.db"));
+  const chosen = db ? sqliteStore(db) : jsonStore(path.join(DATA_DIR, "lakshya.json"));
+  console.log(`[lakshya] storage backend: ${chosen.backend}`);
 
   g[GLOBAL_KEY] = chosen;
   return chosen;

@@ -113,9 +113,9 @@ export default function Landing() {
               <Sparkles className="h-4.5 w-4.5 text-white" strokeWidth={2.5} />
             </div>
             <div>
-              <div className="text-[17px] font-bold leading-none tracking-tight text-white">Trajectory</div>
+              <div className="text-[17px] font-bold leading-none tracking-tight text-white">Lakshya</div>
               <div className="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-mist-500">
-                AI Career Development OS
+                AI Career Development Platform
               </div>
             </div>
           </div>
@@ -137,6 +137,12 @@ export default function Landing() {
             </div>
           </div>
 
+          <p className="mb-4 text-[13px] text-mist-400">
+            <span lang="hi" className="text-mist-200">लक्ष्य</span>{" "}
+            <span className="text-mist-500">· Hindi for</span>{" "}
+            <em className="not-italic text-mist-200">&ldquo;the target&rdquo;</em>
+          </p>
+
           <h1 className="max-w-4xl text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-white md:text-[4rem]">
             Career confusion is a{" "}
             <span className="text-gradient">measurement problem</span>, not a motivation problem.
@@ -145,7 +151,7 @@ export default function Landing() {
           <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-mist-300">
             Students don&apos;t lack advice — they drown in it. What they lack is an honest
             measurement of where they stand, a defensible target, and a plan that respects the order
-            things have to be learned in. Trajectory computes all three, and shows its working.
+            things have to be learned in. Lakshya computes all three, and shows its working.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">

@@ -2,7 +2,7 @@
  * Skill-gap analysis.
  *
  * A gap list sorted by size is useless — the biggest gap is often the least
- * urgent. Trajectory ranks gaps by *return on hours*:
+ * urgent. Lakshya ranks gaps by *return on hours*:
  *
  *   priority = importance × deficit × demand × blocking × discipline
  *              ────────────────────────────────────────────────────────

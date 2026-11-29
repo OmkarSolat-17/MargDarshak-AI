@@ -9,7 +9,7 @@
 
 services:
   - type: web
-    name: trajectory
+    name: lakshya
     runtime: docker
     plan: free
     region: singapore
@@ -18,12 +18,12 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: TRAJECTORY_DATA_DIR
+      - key: LAKSHYA_DATA_DIR
         value: /data
       # Set this in the Render dashboard, not here.
       - key: GOOGLE_API_KEY
         sync: false
     disk:
-      name: trajectory-data
+      name: lakshya-data
       mountPath: /data
       sizeGB: 1

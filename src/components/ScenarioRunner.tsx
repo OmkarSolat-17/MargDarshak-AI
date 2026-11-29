@@ -128,7 +128,7 @@ export function ScenarioRunner({ compact = false }: { compact?: boolean }) {
 
             <div className="rounded-xl border border-emerald-400/25 bg-emerald-400/[0.05] p-3.5">
               <div className="mb-2 text-[9.5px] font-semibold uppercase tracking-wider text-emerald-300">
-                What Trajectory produced
+                What Lakshya produced
               </div>
               <ul className="space-y-1">
                 {result.produced.map((p) => (
