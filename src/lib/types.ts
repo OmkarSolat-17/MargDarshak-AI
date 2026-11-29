@@ -77,14 +77,23 @@ export interface MatchDriver {
 
 export interface RoleMatch {
   roleId: string;
+  /** Combined ordering score: 0.65·fit + 0.35·readiness. */
   score: number;
+  /** Is this the right direction for you? A beginner can score high. */
+  fit: number;
+  /** How far along the hiring bar are you? */
+  readiness: number;
+  stageId: string;
+  stageLabel: string;
+  quadrant: "pursue-now" | "build-toward" | "quick-win" | "not-for-you";
   components: MatchComponent[];
   strengths: MatchDriver[];
   blockers: MatchDriver[];
   coverage: number;
+  blockerPenalty: number;
   hoursToReady: number;
   weeksToReady: number;
-  /** One-line, human explanation of why this rank. */
+  /** Human explanation of why this rank. */
   rationale: string;
   confidence: number;
 }
@@ -95,6 +104,8 @@ export interface SkillGap {
   skillId: string;
   name: string;
   category: string;
+  /** Technical gaps gate a screen; professional ones shape the offer. */
+  kind: "technical" | "professional";
   weight: number;
   current: number;
   target: number;
@@ -116,6 +127,8 @@ export interface PlanSkill {
   hours: number;
   tier: GapTier;
   isPrereq: boolean;
+  /** True when the horizon only allows partial progress on this skill. */
+  partial?: boolean;
   resources: Resource[];
 }
 
@@ -159,6 +172,21 @@ export interface Roadmap {
   criticalPath: string[];
   weeks: WeekPlan[];
   narrative: string;
+  /**
+   * What the student's stated horizon actually achieves, and what is honestly
+   * left over afterwards.
+   */
+  horizon: {
+    weeks: number;
+    stageNow: string;
+    stageAtEnd: string;
+    /** Does the horizon lift them into a new stage at all? */
+    lifts: boolean;
+    unlocks: string;
+    deferred: { skillId: string; name: string; hours: number }[];
+    weeksForEverything: number;
+    overCapacity: boolean;
+  };
   /** Set when an LLM enriched the narrative. */
   enrichedBy?: string;
 }

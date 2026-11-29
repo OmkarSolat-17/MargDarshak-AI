@@ -1,28 +1,42 @@
 /**
- * Explainable career matching.
+ * Explainable career matching — two axes, not one.
  *
- * Three independent signals, combined with fixed, auditable weights:
+ * The first version of this file collapsed everything into a single score, and
+ * testing it against the problem statement's own worked example exposed the
+ * flaw: a 2nd-year with Python, basic maths and a stated love of AI scored
+ * **12%** for AI Engineer. The ranking was right (AI/ML came top) but the
+ * number was both demoralising and wrong-headed — it was measuring *how far
+ * along they are* and labelling it *how well this suits them*.
  *
- *   SKILL FIT (60%)  weighted attainment of the role's requirement vector,
- *                    with a penalty for hard blockers (a high-weight skill
- *                    you're nowhere near). Averaging alone would let someone
- *                    "match" a backend role with zero SQL.
- *   INTEREST FIT (25%) overlap between the student's selected interests and
- *                    the role's interest tags, plus work-style alignment.
- *   REALITY FIT (15%) market demand, entry barrier vs the student's current
- *                    level, and how reachable the role is in their horizon.
+ * Those are different questions and they deserve different numbers:
  *
- * Every number the UI shows can be traced back to one of these terms — the
- * point is that a student should be able to argue with the recommendation.
+ *   FIT       — is this the right direction for you?  Interest alignment,
+ *               how much of your existing skill mass transfers, market
+ *               reality, and whether the entry barrier suits your stage.
+ *               A beginner can legitimately be a 90% fit.
+ *
+ *   READINESS — how far along are you?  Weighted attainment of the role's
+ *               requirement vector, minus a penalty for hard blockers so you
+ *               can't "match" a backend role with zero SQL.
+ *
+ * Plotting every role on fit × readiness gives four honest quadrants:
+ * Pursue Now, Build Toward, Quick Win, and Not For You.
  */
 
 import { ROLES, type Role } from "../data/roles";
 import { SKILL_BY_ID } from "../data/skills";
+import { stageFor, type Stage } from "./stages";
 import type { Profile, RoleMatch, MatchDriver, SkillState } from "../types";
 
-const W_SKILL = 0.6;
-const W_INTEREST = 0.25;
-const W_REALITY = 0.15;
+// Fit sub-weights
+const F_INTEREST = 0.42;
+const F_TRANSFER = 0.33;
+const F_MARKET = 0.15;
+const F_STAGE = 0.1;
+
+/** How the two axes combine into a single ordering score. */
+const S_FIT = 0.65;
+const S_READY = 0.35;
 
 function levelOf(profile: Profile, skillId: string): SkillState | undefined {
   return profile.skills[skillId];
@@ -62,6 +76,7 @@ export interface SkillFitResult {
   drivers: MatchDriver[];
 }
 
+/** READINESS axis: weighted attainment of the requirement vector. */
 export function skillFit(profile: Profile, role: Role): SkillFitResult {
   let weighted = 0;
   let totalWeight = 0;
@@ -88,13 +103,11 @@ export function skillFit(profile: Profile, role: Role): SkillFitResult {
       weight: req.weight,
       level,
       target: req.target,
-      contribution: Number((((req.weight * attainment) / Math.max(1, totalWeight)) * 100).toFixed(2)),
+      contribution: 0,
     });
   }
 
   const coverage = totalWeight === 0 ? 0 : weighted / totalWeight;
-
-  // Recompute contributions against the final total weight.
   for (const d of drivers) {
     const attainment = Math.min(1, d.level / d.target);
     d.contribution = Number((((d.weight * attainment) / totalWeight) * 100).toFixed(2));
@@ -109,59 +122,118 @@ export function interestFit(profile: Profile, role: Role): number {
   const tags = role.interestTags;
   let hits = 0;
   for (const t of tags) if (picked.has(t)) hits++;
-  // Jaccard-ish, but asymmetric: covering the role's tags matters more than
-  // the student having extra interests.
+  // Asymmetric: covering the role's tags matters more than the student
+  // happening to have extra interests.
   const recall = tags.length ? hits / tags.length : 0;
   const precision = hits / picked.size;
   return Math.min(1, 0.72 * recall + 0.28 * precision * 2);
 }
 
-function realityFit(profile: Profile, role: Role, coverage: number): number {
+/**
+ * What share of the skill mass you've already accumulated counts toward this
+ * role? This is the "your existing strengths transfer here" signal, and it's
+ * what lets a beginner with the *right* beginner skills rank above a beginner
+ * with irrelevant ones.
+ */
+export function transferFit(profile: Profile, role: Role): number {
+  const weights = new Map(role.skills.map((s) => [s.skillId, s.weight]));
+  let relevant = 0;
+  let total = 0;
+  for (const s of Object.values(profile.skills)) {
+    if (s.level <= 0) continue;
+    total += s.level * 5;
+    const w = weights.get(s.skillId);
+    if (w) relevant += s.level * w;
+    else {
+      // Partial credit for a prerequisite of something the role needs.
+      const skill = SKILL_BY_ID.get(s.skillId);
+      const feeds = skill
+        ? role.skills.some((r) => SKILL_BY_ID.get(r.skillId)?.prereqs.includes(s.skillId))
+        : false;
+      if (feeds) relevant += s.level * 2;
+    }
+  }
+  if (total === 0) return 0;
+  return Math.min(1, relevant / total);
+}
+
+function marketFit(role: Role): number {
   const demand = role.demandIndex / 100;
   const growth = Math.min(1, Math.max(0, role.growth / 45));
-  const barrierPenalty = role.entryBarrier === "high" ? 0.18 : role.entryBarrier === "medium" ? 0.07 : 0;
-  // A high-barrier role is still a fine recommendation if coverage is already strong.
-  const adjustedBarrier = barrierPenalty * (1 - coverage);
-  return Math.max(0, Math.min(1, 0.55 * demand + 0.25 * growth + 0.2 - adjustedBarrier));
+  return Math.min(1, 0.68 * demand + 0.32 * growth);
+}
+
+/** Does the entry barrier suit where this student currently is? */
+function stageFit(role: Role, coverage: number): number {
+  const barrier = role.entryBarrier === "high" ? 0.55 : role.entryBarrier === "medium" ? 0.78 : 1;
+  // A high barrier stops mattering once you're actually close.
+  return Math.min(1, barrier + coverage * (1 - barrier));
 }
 
 function rationaleFor(
   role: Role,
-  coverage: number,
+  fit: number,
+  readiness: number,
+  stage: Stage,
   interest: number,
+  transfer: number,
   strengths: MatchDriver[],
   blockers: MatchDriver[],
   weeks: number,
 ): string {
-  const top = strengths.slice(0, 2).map((s) => s.name);
-  const miss = blockers.slice(0, 2).map((s) => s.name);
   const bits: string[] = [];
 
-  if (top.length) bits.push(`your ${top.join(" and ")} already clear the bar`);
-  else bits.push(`nothing in your profile clears this role's bar yet`);
+  if (fit >= 0.72) bits.push(`**Strong directional fit**`);
+  else if (fit >= 0.52) bits.push(`**Plausible direction**`);
+  else bits.push(`**Weak fit on current evidence**`);
 
-  if (interest >= 0.6) bits.push("it lines up with what you said you enjoy");
-  else if (interest < 0.35) bits.push("it sits outside your stated interests, so treat it as a stretch option");
+  if (interest >= 0.65) bits.push("it matches what you said you enjoy");
+  else if (interest < 0.3) bits.push("it sits outside your stated interests");
 
-  if (miss.length) bits.push(`${miss.join(" and ")} ${miss.length > 1 ? "are" : "is"} what stands between you and interviews`);
+  if (transfer >= 0.45) bits.push(`most of what you already know transfers here`);
+  else if (transfer > 0.15) bits.push(`some of your existing skills transfer`);
+  else if (Object.keys(role.skills).length) bits.push(`almost none of your current skills transfer yet`);
 
-  const reach =
-    weeks <= 10 ? `You're roughly ${weeks} weeks out at your current pace.` :
-    weeks <= 24 ? `Realistically ~${weeks} weeks of focused work away.` :
-    `This is a long game — about ${weeks} weeks at your current hours.`;
+  const top = strengths.slice(0, 2).map((s) => s.name);
+  const miss = blockers.slice(0, 2).map((s) => s.name);
 
-  return `${bits.join("; ")}. ${reach}`;
+  const parts: string[] = [`${bits.join("; ")}.`];
+  parts.push(`You're at the **${stage.label}** stage for this role (${readiness.toFixed(0)}% of the hiring bar).`);
+  if (top.length) parts.push(`${top.join(" and ")} already clear the bar.`);
+  if (miss.length) parts.push(`${miss.join(" and ")} ${miss.length > 1 ? "are" : "is"} what stands between you and interviews.`);
+  parts.push(
+    weeks <= 12
+      ? `Entry-ready in roughly ${weeks} weeks at your current pace.`
+      : weeks <= 30
+        ? `Entry-ready in about ${weeks} weeks — but you clear meaningful stages well before that.`
+        : `Full entry-readiness is a ${weeks}-week project. Aim at the next stage, not the finish line.`,
+  );
+  return parts.join(" ");
 }
 
 export function matchRole(profile: Profile, role: Role): RoleMatch {
-  const fit = skillFit(profile, role);
+  const sf = skillFit(profile, role);
   const interest = interestFit(profile, role);
-  const reality = realityFit(profile, role, fit.coverage);
+  const transfer = transferFit(profile, role);
+  const market = marketFit(role);
 
-  const raw = W_SKILL * fit.coverage + W_INTEREST * interest + W_REALITY * reality;
-  const score = Math.max(0, Math.min(100, Math.round((raw - fit.penalty) * 100)));
+  // The penalty is proportional, not subtractive. Subtracting a flat 0.3 from
+  // a beginner's 0.10 coverage floored every early-stage role at zero and
+  // destroyed the ranking signal — the penalty exists to stop someone *looking*
+  // ready with a critical hole, not to erase genuine early progress.
+  const readinessRaw = sf.coverage * (1 - Math.min(0.35, sf.penalty));
+  const readiness = Math.round(readinessRaw * 100);
 
-  const sorted = [...fit.drivers];
+  const fitRaw =
+    F_INTEREST * interest +
+    F_TRANSFER * transfer +
+    F_MARKET * market +
+    F_STAGE * stageFit(role, sf.coverage);
+  const fit = Math.round(Math.max(0, Math.min(100, fitRaw * 100)));
+
+  const score = Math.round(Math.max(0, Math.min(100, S_FIT * fit + S_READY * readiness)));
+
+  const sorted = [...sf.drivers];
   const strengths = sorted
     .filter((d) => d.level / d.target >= 0.72)
     .sort((a, b) => b.weight * b.level - a.weight * a.level)
@@ -173,8 +245,8 @@ export function matchRole(profile: Profile, role: Role): RoleMatch {
 
   const hours = hoursToReady(profile, role);
   const weeks = Math.max(1, Math.ceil(hours / Math.max(2, profile.hoursPerWeek)));
+  const stage = stageFor(readiness);
 
-  // Confidence reflects how much of the requirement vector is actually verified.
   let verifiedWeight = 0;
   let allWeight = 0;
   for (const req of role.skills) {
@@ -186,19 +258,60 @@ export function matchRole(profile: Profile, role: Role): RoleMatch {
   return {
     roleId: role.id,
     score,
+    fit,
+    readiness,
+    stageId: stage.id,
+    stageLabel: stage.label,
+    quadrant: quadrantFor(fit, readiness),
     components: [
-      { label: "Skill fit", score: Number((fit.coverage * 100).toFixed(1)), weight: W_SKILL },
-      { label: "Interest fit", score: Number((interest * 100).toFixed(1)), weight: W_INTEREST },
-      { label: "Market reality", score: Number((reality * 100).toFixed(1)), weight: W_REALITY },
+      { label: "Interest alignment", score: Number((interest * 100).toFixed(1)), weight: F_INTEREST },
+      { label: "Skills that transfer", score: Number((transfer * 100).toFixed(1)), weight: F_TRANSFER },
+      { label: "Market reality", score: Number((market * 100).toFixed(1)), weight: F_MARKET },
+      { label: "Stage suitability", score: Number((stageFit(role, sf.coverage) * 100).toFixed(1)), weight: F_STAGE },
     ],
     strengths,
     blockers,
-    coverage: Number((fit.coverage * 100).toFixed(1)),
+    coverage: Number((sf.coverage * 100).toFixed(1)),
+    blockerPenalty: Number((sf.penalty * 100).toFixed(1)),
     hoursToReady: hours,
     weeksToReady: weeks,
-    rationale: rationaleFor(role, fit.coverage, interest, strengths, blockers, weeks),
+    rationale: rationaleFor(role, fitRaw, readiness, stage, interest, transfer, strengths, blockers, weeks),
     confidence,
   };
+}
+
+export type Quadrant = "pursue-now" | "build-toward" | "quick-win" | "not-for-you";
+
+export const QUADRANT_META: Record<Quadrant, { label: string; blurb: string; color: string }> = {
+  "pursue-now": {
+    label: "Pursue now",
+    blurb: "Right direction and you're already close. This is where your next application should go.",
+    color: "#34d399",
+  },
+  "build-toward": {
+    label: "Build toward",
+    blurb: "Right direction, early stage. Worth committing to — the distance is the only problem.",
+    color: "#818cf8",
+  },
+  "quick-win": {
+    label: "Closer than it's suited",
+    blurb: "You could get hired here sooner, but it's not what you said you wanted. A pragmatic fallback.",
+    color: "#fbbf24",
+  },
+  "not-for-you": {
+    label: "Not for you",
+    blurb: "Neither aligned nor close. Ignore unless something changes.",
+    color: "#6b7490",
+  },
+};
+
+export function quadrantFor(fit: number, readiness: number): Quadrant {
+  const fitHigh = fit >= 55;
+  const readyHigh = readiness >= 45;
+  if (fitHigh && readyHigh) return "pursue-now";
+  if (fitHigh) return "build-toward";
+  if (readyHigh) return "quick-win";
+  return "not-for-you";
 }
 
 export function rankRoles(profile: Profile, limit = ROLES.length): RoleMatch[] {

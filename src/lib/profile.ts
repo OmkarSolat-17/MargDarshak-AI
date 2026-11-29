@@ -9,7 +9,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { SKILL_BY_ID } from "./data/skills";
+import { SKILL_BY_ID, SKILLS } from "./data/skills";
 import { blendLevels, type Ability } from "./ai/irt";
 import type { EvidenceSource, Profile, SkillState } from "./types";
 
@@ -111,7 +111,7 @@ export function applyEvidence(profile: Profile, inputs: EvidenceInput[]): Profil
     };
   }
 
-  return { ...profile, skills, updatedAt: Date.now() };
+  return propagatePrereqCredit({ ...profile, skills, updatedAt: Date.now() });
 }
 
 /**
@@ -141,7 +141,7 @@ export function applyAssessment(profile: Profile, abilities: Record<string, Abil
     };
   }
 
-  return { ...profile, skills, updatedAt: Date.now() };
+  return propagatePrereqCredit({ ...profile, skills, updatedAt: Date.now() });
 }
 
 /**
@@ -159,6 +159,65 @@ export function applySelfReport(profile: Profile, ratings: Record<string, number
       snippet: "Self-reported during onboarding",
     }));
   return applyEvidence(profile, inputs);
+}
+
+/**
+ * Implied prerequisite credit.
+ *
+ * If you can write React, you can necessarily write JavaScript, and you
+ * necessarily have programming fundamentals. Without this, a student whose
+ * resume says "HTML, CSS, JavaScript" was being told to learn *Programming
+ * Fundamentals* from zero — 63 hours of a 78-hour budget spent re-learning
+ * something they demonstrably already have. It made every downstream plan
+ * wrong.
+ *
+ * So a skill's level sets a floor on each of its prerequisites, decayed per
+ * hop (you know less of the foundation than the thing built on it, but not
+ * nothing). Inferred floors are marked low-confidence and never overwrite
+ * direct evidence — the assessment can still knock them down.
+ */
+const PREREQ_DECAY = 0.82;
+
+export function propagatePrereqCredit(profile: Profile): Profile {
+  const skills: Record<string, SkillState> = { ...profile.skills };
+
+  // Deepest-first so credit cascades all the way down in one pass.
+  const order = [...SKILLS].sort((a, b) => b.prereqs.length - a.prereqs.length);
+  let changed = true;
+  let guard = 0;
+
+  while (changed && guard++ < 6) {
+    changed = false;
+    for (const skill of order) {
+      const state = skills[skill.id];
+      if (!state || state.level <= 0) continue;
+      const floor = Math.round(state.level * PREREQ_DECAY);
+      if (floor < 15) continue;
+
+      for (const p of skill.prereqs) {
+        if (!SKILL_BY_ID.has(p)) continue;
+        const existing = skills[p];
+        if (existing && existing.level >= floor) continue;
+        // Never override something the student actually demonstrated.
+        if (existing?.sources.quiz !== undefined) continue;
+
+        skills[p] = {
+          skillId: p,
+          level: floor,
+          confidence: Math.min(existing?.confidence ?? 0, 0.3) || 0.28,
+          sources: { ...(existing?.sources ?? {}), self: existing?.sources.self ?? floor },
+          evidence: [
+            ...(existing?.evidence ?? []).filter((e) => !e.startsWith("Implied by")),
+            `Implied by ${skill.name} (${state.level}/100) — prerequisite credit`,
+          ].slice(0, 6),
+          verified: Boolean(existing?.verified),
+        };
+        changed = true;
+      }
+    }
+  }
+
+  return { ...profile, skills };
 }
 
 /** Skills with any signal, strongest first. */

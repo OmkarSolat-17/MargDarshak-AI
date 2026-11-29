@@ -4,17 +4,34 @@
  * A gap list sorted by size is useless — the biggest gap is often the least
  * urgent. Trajectory ranks gaps by *return on hours*:
  *
- *   priority = importance × deficit × market-demand × blocking-factor
+ *   priority = importance × deficit × demand × blocking × discipline
  *              ────────────────────────────────────────────────────────
  *                          learning-cost (log-damped)
  *
- * `blocking-factor` is what makes the ordering non-obvious and genuinely
- * useful: a skill that unlocks three other required skills gets pushed up the
- * list even if its own weight is moderate.
+ * `blocking` is what makes the ordering non-obvious and genuinely useful: a
+ * skill that unlocks three other required skills is promoted even when its own
+ * weight is moderate.
+ *
+ * ── Calibration note ────────────────────────────────────────────────────────
+ * The first version of this formula damped learning cost too aggressively and
+ * weighted importance too linearly. Tested against the problem statement's own
+ * example ("Target: Full Stack Developer, has HTML/CSS/JS"), it buried **React
+ * outside the top 8** behind cheap wins like Git, and floated *Ownership &
+ * Initiative* above every technical skill. For a full-stack role, React is the
+ * job. Three corrections:
+ *
+ *   1. importance is super-linear in weight (^1.6) with a bonus for
+ *      role-defining skills, so what the role *is* outranks what is merely
+ *      cheap;
+ *   2. cost damping is gentler (÷22 not ÷8), so a 100-hour core skill isn't
+ *      punished into irrelevance;
+ *   3. professional/behavioural skills carry a 0.6 factor so they stay in the
+ *      plan — they matter — without dominating a technical gap list.
  */
 
 import { ROLE_BY_ID } from "../data/roles";
-import { SKILL_BY_ID, prereqClosure, type Skill } from "../data/skills";
+import { CATEGORY_META, SKILL_BY_ID, prereqClosure, type Skill } from "../data/skills";
+import { projectStages, stageFor, type StageProjection } from "./stages";
 import type { GapTier, Profile, SkillGap } from "../types";
 
 function tierFor(weight: number, deficitRatio: number): GapTier {
@@ -31,13 +48,38 @@ function hoursFor(skill: Skill, current: number, target: number): number {
   return Math.round(skill.hours * fraction * difficulty);
 }
 
+export interface ExistingSkill {
+  skillId: string;
+  name: string;
+  category: string;
+  level: number;
+  target: number;
+  /** How much of this requirement is already satisfied, 0-1. */
+  attainment: number;
+  verified: boolean;
+}
+
 export interface GapAnalysis {
   roleId: string;
   gaps: SkillGap[];
+  /** Requirements fully satisfied. */
   met: SkillGap[];
+  /**
+   * Requirements you've genuinely started — partial credit. The problem
+   * statement's own example expects "Existing Skills: Frontend Fundamentals"
+   * for a student with HTML/CSS/JS, so a strict met/unmet split under-reports
+   * what a student actually has.
+   */
+  existing: ExistingSkill[];
+  /** Human summary of the above, grouped by area. */
+  foundationSummary: string;
   totalHours: number;
   criticalCount: number;
   coverage: number;
+  /** Weighted denominator — needed to convert hours into coverage points. */
+  totalWeight: number;
+  stages: StageProjection[];
+  stageNow: { id: string; label: string; tagline: string; unlocks: string };
   /** Skills not in the role spec that the student has — transferable assets. */
   transferable: { skillId: string; name: string; level: number; note: string }[];
 }
@@ -45,7 +87,20 @@ export interface GapAnalysis {
 export function analyseGap(profile: Profile, roleId: string): GapAnalysis {
   const role = ROLE_BY_ID.get(roleId);
   if (!role) {
-    return { roleId, gaps: [], met: [], totalHours: 0, criticalCount: 0, coverage: 0, transferable: [] };
+    return {
+      roleId,
+      gaps: [],
+      met: [],
+      existing: [],
+      foundationSummary: "",
+      totalHours: 0,
+      criticalCount: 0,
+      coverage: 0,
+      totalWeight: 0,
+      stages: [],
+      stageNow: { id: "explorer", label: "Explorer", tagline: "", unlocks: "" },
+      transferable: [],
+    };
   }
 
   const required = new Map<string, { weight: number; target: number }>();
@@ -84,17 +139,23 @@ export function analyseGap(profile: Profile, roleId: string): GapAnalysis {
     const unlockCount = unlocks.get(skillId) ?? 0;
     const blockingFactor = 1 + Math.min(0.9, unlockCount * 0.22);
     const demandFactor = 0.55 + 0.45 * skill.demand;
-    const cost = Math.log2(2 + hours / 8);
+    // Super-linear in weight, with a bonus for the skills that define the role.
+    const importance = Math.pow(weight / 5, 1.6) * (weight >= 4.5 ? 1.25 : 1);
+    const disciplineFactor = skill.category === "professional" ? 0.6 : 1;
+    const cost = Math.log2(2 + hours / 22);
 
     const priority =
       hours === 0
         ? 0
-        : Number((((weight / 5) * deficitRatio * demandFactor * blockingFactor * 100) / cost).toFixed(2));
+        : Number(
+            ((importance * disciplineFactor * deficitRatio * demandFactor * blockingFactor * 100) / cost).toFixed(2),
+          );
 
     const row: SkillGap = {
       skillId,
       name: skill.name,
       category: skill.category,
+      kind: skill.category === "professional" ? "professional" : "technical",
       weight,
       current,
       target,
@@ -137,15 +198,70 @@ export function analyseGap(profile: Profile, roleId: string): GapAnalysis {
       };
     });
 
+  // Existing foundation: requirements you've genuinely started. Partial credit
+  // matters — telling a student with HTML/CSS/JS that they have "no existing
+  // skills" for a full-stack role is both wrong and discouraging.
+  const existing: ExistingSkill[] = [];
+  for (const [skillId, { target }] of required) {
+    const skill = SKILL_BY_ID.get(skillId);
+    const state = profile.skills[skillId];
+    if (!skill || !state || state.level < 20) continue;
+    existing.push({
+      skillId,
+      name: skill.name,
+      category: skill.category,
+      level: state.level,
+      target,
+      attainment: Number(Math.min(1, state.level / target).toFixed(2)),
+      verified: Boolean(state.verified),
+    });
+  }
+  existing.sort((a, b) => b.attainment - a.attainment || b.level - a.level);
+
+  const coverage = Number(((attained / Math.max(1, totalWeight)) * 100).toFixed(1));
+  const stages = projectStages(
+    coverage,
+    gaps.map((g) => ({ hours: g.hours, weight: g.weight, deficit: g.deficit, target: g.target })),
+    totalWeight,
+    profile.hoursPerWeek,
+  );
+  const now = stageFor(coverage);
+
   return {
     roleId,
     gaps,
     met,
+    existing,
+    foundationSummary: summariseFoundation(existing),
     totalHours,
     criticalCount: gaps.filter((g) => g.tier === "critical").length,
-    coverage: Number(((attained / Math.max(1, totalWeight)) * 100).toFixed(1)),
+    coverage,
+    totalWeight,
+    stages,
+    stageNow: { id: now.id, label: now.label, tagline: now.tagline, unlocks: now.unlocks },
     transferable,
   };
+}
+
+/** "Frontend fundamentals (HTML & CSS 52, JavaScript 48) and some Git." */
+function summariseFoundation(existing: ExistingSkill[]): string {
+  if (existing.length === 0) return "Nothing in this role's requirement vector yet — you're starting clean.";
+  const byCat = new Map<string, ExistingSkill[]>();
+  for (const e of existing) byCat.set(e.category, [...(byCat.get(e.category) ?? []), e]);
+
+  const parts = Array.from(byCat.entries())
+    .sort((a, b) => b[1].length - a[1].length)
+    .slice(0, 3)
+    .map(([cat, list]) => {
+      const label = CATEGORY_META[cat as keyof typeof CATEGORY_META]?.label ?? cat;
+      const names = list
+        .slice(0, 3)
+        .map((e) => `${e.name} ${e.level}`)
+        .join(", ");
+      return `**${label}** (${names})`;
+    });
+
+  return `You already have ${parts.join(", ")}. That's real credit toward this role — it's counted in your readiness score.`;
 }
 
 function buildWhy(

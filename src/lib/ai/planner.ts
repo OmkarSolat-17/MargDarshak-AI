@@ -25,6 +25,7 @@ import { SKILL_BY_ID, skillDepth, type Skill } from "../data/skills";
 import { PROJECTS, type ProjectIdea } from "../data/projects";
 import { resourcesForSkill } from "../data/resources";
 import { analyseGap } from "./gap";
+import { stageAtHorizon } from "./stages";
 import type {
   PlanPhase,
   PlanSkill,
@@ -56,7 +57,16 @@ interface Node {
   depth: number;
 }
 
-/** Kahn's algorithm with a priority tie-break. */
+/**
+ * Kahn's algorithm with a priority tie-break.
+ *
+ * Edges come from `gap.blockedBy`, not from the raw prerequisite list. The
+ * difference matters: a student sitting at JavaScript 46 still has JavaScript
+ * in their *gap* list (the role wants 75), but they are perfectly capable of
+ * starting React. Treating every unfinished prerequisite as a hard block
+ * produced plans that spent nine weeks on SQL and deferred React, Git and REST
+ * APIs — the three things the role is actually about.
+ */
 function topoOrder(nodes: Node[]): Node[] {
   const byId = new Map(nodes.map((n) => [n.gap.skillId, n]));
   const indegree = new Map<string, number>();
@@ -66,8 +76,8 @@ function topoOrder(nodes: Node[]): Node[] {
     indegree.set(n.gap.skillId, 0);
   }
   for (const n of nodes) {
-    for (const p of n.skill.prereqs) {
-      if (!byId.has(p)) continue; // prerequisite already satisfied
+    for (const p of n.gap.blockedBy) {
+      if (!byId.has(p)) continue; // genuinely blocking prerequisite not in plan
       indegree.set(n.gap.skillId, (indegree.get(n.gap.skillId) ?? 0) + 1);
       dependents.set(p, [...(dependents.get(p) ?? []), n.gap.skillId]);
     }
@@ -189,31 +199,165 @@ export function generateRoadmap(profile: Profile, roleId: string): Roadmap {
   const horizonHours = hoursPerWeek * profile.horizonWeeks;
   const learnCapacity = horizonHours * (1 - BUILD_SHARE);
 
-  // Keep the plan honest: if the horizon can't fit everything, cut from the
-  // bottom of the priority list rather than silently compressing.
-  const scheduled: Node[] = [];
-  let learnHours = 0;
-  const deferred: Node[] = [];
+  // Fill the available capacity with the most valuable *reachable* work.
+  //
+  // A straight walk down the topological order is wrong here: it lets one
+  // expensive early skill (57h of SQL) swallow the whole budget while better
+  // items behind it get deferred. Instead this is a precedence-constrained
+  // greedy knapsack — repeatedly take the highest-priority gap whose blockers
+  // are already met or already scheduled, and that still fits.
+  //
+  // Two refinements that matter a lot on short horizons:
+  //   · partial progress — a 109-hour React gap with 60 hours left is
+  //     scheduled as "React to level 55", not dropped entirely. Real students
+  //     make partial progress; pretending otherwise wastes the budget.
+  //   · skip-and-continue — an item that doesn't fit doesn't end the loop.
+  // ---- unlock-aware scheduling score -------------------------------------
+  // `gap.priority` answers "how valuable is closing this gap?". Scheduling
+  // needs a different question: "how valuable is closing this gap *now*?"
+  //
+  // Programming Fundamentals scored 24 on its own — a small deficit on a
+  // cheap skill — while sitting in front of Git (87), API Design (53) and
+  // REST APIs (102). Ranked on its own merit it got picked last and the whole
+  // downstream chain fell outside the horizon. So each node also carries a
+  // discounted sum of everything it unblocks, which is the standard critical-
+  // path heuristic from job-shop scheduling.
+  const dependentsOf = new Map<string, string[]>();
   for (const n of ordered) {
-    if (learnHours + n.gap.hours <= learnCapacity * 1.08) {
-      scheduled.push(n);
-      learnHours += n.gap.hours;
-    } else {
-      deferred.push(n);
+    for (const b of n.gap.blockedBy) {
+      if (!ordered.some((x) => x.gap.skillId === b)) continue;
+      dependentsOf.set(b, [...(dependentsOf.get(b) ?? []), n.gap.skillId]);
     }
   }
-  // Always keep at least the top 5 priorities even on a tiny horizon.
-  if (scheduled.length < Math.min(5, ordered.length)) {
-    for (const n of ordered.slice(0, Math.min(5, ordered.length))) {
-      if (!scheduled.includes(n)) {
-        scheduled.push(n);
-        learnHours += n.gap.hours;
-      }
+  const priorityOfNode = new Map(ordered.map((n) => [n.gap.skillId, n.gap.priority]));
+  const UNLOCK_DISCOUNT = 0.6;
+  const unlockMemo = new Map<string, number>();
+  const unlockValue = (id: string, seen = new Set<string>()): number => {
+    if (unlockMemo.has(id)) return unlockMemo.get(id)!;
+    if (seen.has(id)) return 0;
+    seen.add(id);
+    let sum = 0;
+    for (const dep of dependentsOf.get(id) ?? []) {
+      sum += UNLOCK_DISCOUNT * ((priorityOfNode.get(dep) ?? 0) + unlockValue(dep, seen));
     }
+    unlockMemo.set(id, sum);
+    return sum;
+  };
+  const schedScore = new Map(
+    ordered.map((n) => [n.gap.skillId, n.gap.priority + unlockValue(n.gap.skillId)]),
+  );
+
+  const topoRank = new Map(ordered.map((n, i) => [n.gap.skillId, i]));
+  const remainingPool = [...ordered];
+  const scheduled: Node[] = [];
+  const partials = new Map<string, { hours: number; toLevel: number }>();
+  const scheduledIds = new Set<string>();
+  let learnHours = 0;
+  const capacity = learnCapacity * 1.08;
+  /** Below this, starting a skill isn't worth a calendar slot. */
+  const MIN_USEFUL_HOURS = 10;
+  /**
+   * No single skill may eat more than this share of a horizon. On a 12-week
+   * budget, driving Python from 44 to its full target of 80 consumed 60% of
+   * the plan and left no room for the data and ML work that actually defines
+   * the role. Breadth beats depth when time is short — and it matches how the
+   * problem statement's own 12-week example is shaped (four 3-week blocks
+   * across four different areas, not one skill taken to mastery).
+   */
+  const maxPerSkill = Math.max(MIN_USEFUL_HOURS * 1.5, learnCapacity * 0.35);
+
+  const blockersSatisfied = (n: Node) =>
+    n.gap.blockedBy.every((b) => scheduledIds.has(b) || !remainingPool.some((x) => x.gap.skillId === b));
+
+  for (;;) {
+    const available = remainingPool
+      .filter(blockersSatisfied)
+      .sort(
+        (a, b) =>
+          (schedScore.get(b.gap.skillId) ?? 0) - (schedScore.get(a.gap.skillId) ?? 0) ||
+          (topoRank.get(a.gap.skillId) ?? 0) - (topoRank.get(b.gap.skillId) ?? 0),
+      );
+    if (available.length === 0) break;
+
+    const left = capacity - learnHours;
+    if (left < MIN_USEFUL_HOURS) break;
+
+    // Prefer the highest-scoring item. If it doesn't fit whole but we can give
+    // it most of what it needs, take it partially rather than skipping to a
+    // cheaper, less valuable skill — Git was being deferred because it missed
+    // the remaining budget by 45 minutes.
+    const best = available[0];
+    let chosen: Node;
+    let take: number;
+
+    const budgetFor = (n: Node) => Math.min(n.gap.hours, maxPerSkill, left);
+
+    if (best.gap.hours <= Math.min(left, maxPerSkill)) {
+      chosen = best;
+      take = best.gap.hours;
+    } else if (budgetFor(best) >= Math.max(MIN_USEFUL_HOURS, Math.min(best.gap.hours, maxPerSkill) * 0.55)) {
+      chosen = best;
+      take = budgetFor(best);
+    } else {
+      const fits = available.find((n) => n.gap.hours <= Math.min(left, maxPerSkill));
+      if (!fits) break;
+      chosen = fits;
+      take = fits.gap.hours;
+    }
+
+    if (take < MIN_USEFUL_HOURS) break;
+    const whole = take >= chosen.gap.hours;
+
+    if (!whole) {
+      const fraction = take / chosen.gap.hours;
+      partials.set(chosen.gap.skillId, {
+        hours: Math.round(take),
+        toLevel: Math.round(chosen.gap.current + (chosen.gap.target - chosen.gap.current) * fraction),
+      });
+    }
+
+    scheduled.push(chosen);
+    scheduledIds.add(chosen.gap.skillId);
+    learnHours += take;
+    remainingPool.splice(remainingPool.indexOf(chosen), 1);
   }
 
+  const deferred = remainingPool;
+
+  // Degenerate case: the horizon is too short for even one useful block.
+  let overCapacity = false;
+  if (scheduled.length === 0 && ordered.length > 0) {
+    const top = ordered[0];
+    scheduled.push(top);
+    scheduledIds.add(top.gap.skillId);
+    partials.set(top.gap.skillId, {
+      hours: Math.round(Math.max(1, capacity)),
+      toLevel: Math.round(
+        top.gap.current + (top.gap.target - top.gap.current) * Math.min(1, capacity / top.gap.hours),
+      ),
+    });
+    learnHours = Math.max(1, capacity);
+    const i = deferred.indexOf(top);
+    if (i >= 0) deferred.splice(i, 1);
+    overCapacity = true;
+  }
+
+  /** Scheduled hours for a node, honouring any partial allocation. */
+  const hoursFor = (n: Node) => partials.get(n.gap.skillId)?.hours ?? n.gap.hours;
+  const toLevelFor = (n: Node) => partials.get(n.gap.skillId)?.toLevel ?? n.gap.target;
+
+  deferred.sort((a, b) => b.gap.priority - a.gap.priority);
+
+  const fullHours = ordered.reduce((s, n) => s + n.gap.hours, 0);
+  const weeksForEverything = Math.ceil(fullHours / (1 - BUILD_SHARE) / hoursPerWeek);
+
   // --------------------------------------------------------------- phases
-  const phaseCount = Math.min(PHASE_ARC.length, Math.max(2, Math.ceil(scheduled.length / 3)));
+  // Phases track the calendar, not just the skill count — a 12-week horizon
+  // reads naturally as ~4 three-week blocks.
+  const phaseCount = Math.min(
+    PHASE_ARC.length,
+    Math.max(2, Math.min(scheduled.length, Math.round(profile.horizonWeeks / 3))),
+  );
   const perPhase = learnHours / phaseCount;
   const phases: PlanPhase[] = [];
   let bucket: Node[] = [];
@@ -232,11 +376,11 @@ export function generateRoadmap(profile: Profile, roleId: string): Roadmap {
       criticals.length > 0
         ? `Take ${criticals
             .slice(0, 3)
-            .map((n) => `${n.gap.name} ${n.gap.current}→${n.gap.target}`)
+            .map((n) => `${n.gap.name} ${n.gap.current}→${toLevelFor(n)}`)
             .join(", ")}. ${criticals.length > 3 ? `Plus ${criticals.length - 3} more critical gaps. ` : ""}These are the ones a screener filters on.`
         : `Lift ${bucket
             .slice(0, 3)
-            .map((n) => `${n.gap.name} ${n.gap.current}→${n.gap.target}`)
+            .map((n) => `${n.gap.name} ${n.gap.current}→${toLevelFor(n)}`)
             .join(", ")} to the hiring bar.`;
 
     phases.push({
@@ -252,8 +396,9 @@ export function generateRoadmap(profile: Profile, roleId: string): Roadmap {
         name: n.gap.name,
         category: n.gap.category,
         fromLevel: n.gap.current,
-        toLevel: n.gap.target,
-        hours: n.gap.hours,
+        toLevel: toLevelFor(n),
+        hours: hoursFor(n),
+        partial: partials.has(n.gap.skillId),
         tier: n.gap.tier,
         isPrereq: !role?.skills.some((s) => s.skillId === n.gap.skillId),
         resources: resourcesForSkill(n.gap.skillId, 3),
@@ -266,21 +411,26 @@ export function generateRoadmap(profile: Profile, roleId: string): Roadmap {
 
   for (const n of scheduled) {
     bucket.push(n);
-    bucketHours += n.gap.hours;
+    bucketHours += hoursFor(n);
     if (bucketHours >= perPhase && phases.length < phaseCount - 1) flush();
   }
   flush();
 
-  // Week boundaries, including the build reservation.
+  // Week boundaries, including the build reservation. Clamped to the student's
+  // stated horizon so the plan can never promise more weeks than they have.
   let cursor = 1;
   for (const ph of phases) {
     const phaseTotal = ph.hours / (1 - BUILD_SHARE);
     const weeks = Math.max(1, Math.round(phaseTotal / hoursPerWeek));
     ph.startWeek = cursor;
-    ph.endWeek = cursor + weeks - 1;
-    cursor += weeks;
+    ph.endWeek = Math.min(profile.horizonWeeks, cursor + weeks - 1);
+    cursor = ph.endWeek + 1;
   }
-  const totalWeeks = Math.max(1, cursor - 1);
+  const totalWeeks = Math.max(1, Math.min(profile.horizonWeeks, cursor - 1));
+  for (const ph of phases) {
+    ph.startWeek = Math.min(ph.startWeek, totalWeeks);
+    ph.endWeek = Math.min(ph.endWeek, totalWeeks);
+  }
 
   // ------------------------------------------------------------- projects
   const buildBudget = totalWeeks * hoursPerWeek * BUILD_SHARE;
@@ -388,7 +538,11 @@ export function generateRoadmap(profile: Profile, roleId: string): Roadmap {
     .slice(0, 8)
     .map((n) => n.gap.skillId);
 
-  const totalHours = Math.round(scheduled.reduce((s, n) => s + n.gap.hours, 0) / (1 - BUILD_SHARE));
+  const totalHours = Math.round(scheduled.reduce((s, n) => s + hoursFor(n), 0) / (1 - BUILD_SHARE));
+
+  // What this horizon actually buys, and what's left after it.
+  const horizonOutcome = stageAtHorizon(analysis.coverage, analysis.stages, profile.horizonWeeks);
+  const entryStage = analysis.stages.find((s) => s.stage.id === "entry");
 
   const narrative = buildNarrative({
     profile,
@@ -401,6 +555,13 @@ export function generateRoadmap(profile: Profile, roleId: string): Roadmap {
     deferred: deferred.map((d) => d.gap.name),
     criticalCount: analysis.criticalCount,
     coverage: analysis.coverage,
+    stageNow: analysis.stageNow.label,
+    horizonStage: horizonOutcome.stage.label,
+    horizonUnlocks: horizonOutcome.stage.unlocks,
+    horizonLifts: horizonOutcome.isNew,
+    entryWeeks: entryStage && entryStage.weeks > 0 ? entryStage.weeks : -1,
+    overCapacity,
+    weeksForEverything,
   });
 
   return {
@@ -415,6 +576,16 @@ export function generateRoadmap(profile: Profile, roleId: string): Roadmap {
     criticalPath,
     weeks,
     narrative,
+    horizon: {
+      weeks: profile.horizonWeeks,
+      stageNow: analysis.stageNow.label,
+      stageAtEnd: horizonOutcome.stage.label,
+      lifts: horizonOutcome.isNew,
+      unlocks: horizonOutcome.stage.unlocks,
+      deferred: deferred.map((d) => ({ skillId: d.gap.skillId, name: d.gap.name, hours: d.gap.hours })),
+      weeksForEverything,
+      overCapacity,
+    },
   };
 }
 
@@ -429,17 +600,42 @@ function buildNarrative(ctx: {
   deferred: string[];
   criticalCount: number;
   coverage: number;
+  stageNow: string;
+  horizonStage: string;
+  horizonUnlocks: string;
+  horizonLifts: boolean;
+  entryWeeks: number;
+  overCapacity: boolean;
+  weeksForEverything: number;
 }): string {
   const name = ctx.profile.name?.split(" ")[0] || "there";
   const first = ctx.phases[0]?.skills.slice(0, 3).map((s) => s.name).join(", ") ?? "the fundamentals";
   const lines: string[] = [];
 
   lines.push(
-    `**${name}, here is the honest version.** You currently cover **${ctx.coverage}%** of what a ${ctx.roleTitle} is hired on, with **${ctx.criticalCount} critical gap${ctx.criticalCount === 1 ? "" : "s"}** standing between you and a first-round interview.`,
+    `**${name}, here is the honest version.** You're at the **${ctx.stageNow}** stage for ${ctx.roleTitle} — ${ctx.coverage}% of the hiring bar, with **${ctx.criticalCount} critical gap${ctx.criticalCount === 1 ? "" : "s"}**.`,
   );
+
+  // The headline a student can actually act on: what this horizon buys them.
+  if (ctx.horizonLifts) {
+    lines.push(
+      `**What your ${ctx.profile.horizonWeeks} weeks buy you: ${ctx.horizonStage}.** That's not the finish line, and pretending otherwise would be dishonest — but it's a real threshold. It unlocks ${ctx.horizonUnlocks.toLowerCase()}`,
+    );
+  } else {
+    lines.push(
+      `**Your ${ctx.profile.horizonWeeks} weeks won't lift you past ${ctx.stageNow} on their own** — but they close ${ctx.phases.reduce((s, p) => s + p.skills.length, 0)} of the gaps blocking everything after. Raise your weekly hours or extend the horizon to clear the next threshold.`,
+    );
+  }
+
   lines.push(
-    `At **${ctx.hoursPerWeek} hours a week**, closing those gaps is roughly **${ctx.totalHours} hours over ${ctx.totalWeeks} weeks**. That estimate assumes ${Math.round(BUILD_SHARE * 100)}% of every week goes into building rather than watching — the ratio is the part most students get wrong.`,
+    `At **${ctx.hoursPerWeek} hours a week**, that's **${ctx.totalHours} hours across ${ctx.totalWeeks} weeks**, assuming ${Math.round(BUILD_SHARE * 100)}% of every week goes into building rather than watching — the ratio most self-taught plans get wrong.${ctx.entryWeeks > 0 ? ` Full entry-level readiness is a **${ctx.entryWeeks}-week** project; aim at the next stage, not the finish line.` : ""}`,
   );
+
+  if (ctx.overCapacity) {
+    lines.push(
+      `⚠️ **Reality check:** ${ctx.profile.horizonWeeks} weeks at ${ctx.hoursPerWeek}h isn't enough for even one of these gaps properly. The plan below shows the single highest-value thing to start. Closing everything would take about ${ctx.weeksForEverything} weeks at this pace.`,
+    );
+  }
   lines.push(
     `We start with ${first}, not because they're the biggest gaps, but because the rest of the plan is blocked until they're in place.`,
   );
