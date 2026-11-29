@@ -137,12 +137,6 @@ export default function Landing() {
             </div>
           </div>
 
-          <p className="mb-4 text-[13px] text-mist-400">
-            <span lang="hi" className="text-mist-200">मार्गदर्शक</span>{" "}
-            <span className="text-mist-500">· Hindi for</span>{" "}
-            <em className="not-italic text-mist-200">&ldquo;the one who shows the way&rdquo;</em>
-          </p>
-
           <h1 className="max-w-4xl text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-white md:text-[4rem]">
             Career confusion is a{" "}
             <span className="text-gradient">measurement problem</span>, not a motivation problem.
