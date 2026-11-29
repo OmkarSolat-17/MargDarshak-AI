@@ -1,0 +1,29 @@
+# One-click deploy to Render.
+#
+#   1. Push this repo to GitHub
+#   2. Render → New → Blueprint → point it at the repo
+#   3. Optionally add GOOGLE_API_KEY in the dashboard to switch the generative
+#      layer on. Everything works without it.
+#
+# The persistent disk is what keeps SQLite sessions alive across restarts.
+
+services:
+  - type: web
+    name: trajectory
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRAJECTORY_DATA_DIR
+        value: /data
+      # Set this in the Render dashboard, not here.
+      - key: GOOGLE_API_KEY
+        sync: false
+    disk:
+      name: trajectory-data
+      mountPath: /data
+      sizeGB: 1

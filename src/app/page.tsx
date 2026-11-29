@@ -5,14 +5,17 @@ import {
   BrainCircuit,
   FileSearch,
   GitBranch,
+  GitCompareArrows,
   Github,
   Gauge,
   LineChart,
   MessageSquareText,
+  Mic,
   Network,
   ScanSearch,
   Sparkles,
   Target,
+  Wand2,
 } from "lucide-react";
 import { SKILLS } from "@/lib/data/skills";
 import { ROLES } from "@/lib/data/roles";
@@ -75,6 +78,24 @@ const PILLARS = [
     body: "Get an honest apply / don't-apply verdict in seconds, with the must-have gaps that would bin your resume and the quick wins that wouldn't.",
     tag: "Section-weighted requirement extraction",
   },
+  {
+    icon: Wand2,
+    title: "Your career isn't in the dropdown",
+    body: "Describe any role — \u201cML for climate and satellite data\u201d — and generative AI synthesises a new node in the knowledge graph, which the deterministic engine then scores you against. The AI proposes; the engine reasons.",
+    tag: "Schema-constrained generation, validated against the taxonomy",
+  },
+  {
+    icon: Mic,
+    title: "Interviewed on your own gaps",
+    body: "Questions written from your verified strengths, your critical gaps and your own roadmap projects \u2014 then your answers graded against a rubric, with the exact rewrite instruction.",
+    tag: "Grounded generation + rubric scoring",
+  },
+  {
+    icon: GitCompareArrows,
+    title: "You can watch the plan react",
+    body: "Ship a project or move the hours slider and see precisely what changed: readiness up 12, a stage crossed, three weeks shorter, a skill dropped out.",
+    tag: "Plan snapshot diffing",
+  },
 ];
 
 export default function Landing() {
@@ -104,9 +125,15 @@ export default function Landing() {
 
         {/* --------------------------------------------------------- hero */}
         <section className="pt-10 pb-16 md:pt-20">
-          <div className="chip mb-6">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Runs fully offline — no API key required
+          <div className="mb-6 flex flex-wrap gap-2">
+            <div className="chip">
+              <span className="h-1.5 w-1.5 rounded-full bg-aqua-400" />
+              Hybrid intelligence — 7 deterministic algorithms + 3 generative features
+            </div>
+            <div className="chip">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Still fully functional with zero API keys
+            </div>
           </div>
 
           <h1 className="max-w-4xl text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-white md:text-[4rem]">
@@ -174,12 +201,14 @@ export default function Landing() {
               Under the hood
             </div>
             <h2 className="max-w-3xl text-2xl font-bold tracking-tight text-white md:text-3xl">
-              Six real algorithms, not six prompts in a trench coat.
+              Real algorithms, not prompts in a trench coat.
             </h2>
             <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-mist-400">
-              The recommendation engine is deterministic and auditable. A language model, when you
-              configure one, rewrites the prose — it never decides your score, your match or your
-              plan. That&apos;s why the whole product works with no key at all.
+              Maths that should be auditable is computed deterministically — scores, matches, gaps,
+              schedules. Judgement that genuinely needs a language model gets one: inventing a role
+              profile for a career nobody enumerated, interviewing you, grading an open-ended
+              answer. The model never decides a number, which is why the product still works
+              end-to-end with no key at all.
             </p>
           </div>
 

@@ -1,150 +1,189 @@
-# 3-minute demo recording script
+# Demo recording script — 3 minutes
 
-> Record at **1920×1080**, browser zoom **100%**, dark mode. Close other tabs.
-> Before you hit record: `npm run dev`, open `http://localhost:3000`, click
-> **Reset my data** in the sidebar so you start clean.
+> The brief weights **Working Demonstration at 15%** — equal to UI/UX. Treat
+> the recording as a deliverable, not an afterthought.
 
-Total target: **2:45–3:10**. Don't rush the roadmap section — it's the strongest part.
+**Before you hit record**
+
+- [ ] `.env.local` has `GOOGLE_API_KEY` set — the AI features **must** be live on camera
+- [ ] `npm run dev`, open `http://localhost:3000`
+- [ ] Click **Reset my data** in the sidebar
+- [ ] Browser at 100% zoom, 1920×1080, other tabs closed
+- [ ] Do one silent dry run — the synthesis call takes ~5s and you want to talk through it, not wait in silence
 
 ---
 
-### 0:00 – 0:20 · The problem (landing page)
+### 0:00 – 0:18 · The thesis (landing page)
 
 > "Students aren't short of career advice — they're drowning in it. What they
 > don't have is an honest measurement of where they stand, a target they can
 > defend, and a plan in the right order.
 >
-> Trajectory treats career confusion as a measurement problem. And it runs
-> completely offline — no API key anywhere in this demo."
+> Trajectory treats career confusion as a measurement problem. Seven
+> deterministic algorithms do the maths. Generative AI does the three things
+> maths can't."
 
-*Scroll slowly past the hero to the "Six real algorithms" grid, then stop.*
-
----
-
-### 0:20 – 0:50 · Evidence ingestion (Onboarding)
-
-*Click **Build my profile** → **Use a sample** (or paste your own resume).*
-
-> "It reads a resume the way a recruiter does. Not keyword matching — it scores
-> *claim strength*. 'Built six React components used daily by forty staff' is
-> weighted far above 'familiar with React'."
-
-*Point at the extraction report — specifically a card tagged `semantic`.*
-
-> "These purple ones had **no keyword match at all**. They were found by
-> embedding the sentence into a vector space built from our own skill graph.
-> And every skill shows the exact line it came from."
-
-*Type a GitHub username, hit the button, show the language breakdown + signals.*
+*Scroll to the "Six real algorithms" grid, pause 2 seconds, move on.*
 
 ---
 
-### 0:50 – 1:25 · Adaptive assessment
+### 0:18 – 0:40 · You read their brief (Dashboard → Scenario Runner)
 
-*Skip to **Assessment** → Start.*
+*Go to **Dashboard**. The scenario runner is right there on the empty state.
+Click **Example 2**.*
 
-> "Self-report is the least reliable signal in career tools. So this is a real
-> psychometric test — two-parameter IRT. Watch the top strip."
+> "These are the three worked examples printed in the problem statement, run
+> through the real pipeline. Input on the left, what the brief expected in the
+> middle, what we produced on the right.
+>
+> Building these found four real bugs in our own engine — including one where a
+> perfect-fit second-year scored 12%. All four are fixed, and these presets keep
+> them fixed."
 
-*Answer 3–4 questions. Deliberately get one **right** that's hard.*
-
-> "Ability estimate, standard error, and the information value of the question
-> it just chose. It picks each next item to learn the most about you at your
-> current estimate — get one right, difficulty climbs; miss one, it backs off.
-> It stops per-skill once the error is small enough."
-
-*Jump to the results screen (or load the demo student to save time).*
-
-> "Notice this: assessment says **this** — self-report said **that**. That delta
-> is the entire point."
+**This is the single highest-value 20 seconds in the video. Do not skip it.**
 
 ---
 
-### 1:25 – 1:50 · Explainable matching (Careers → role page)
+### 0:40 – 1:05 · Evidence, not self-report (Onboarding)
 
-*Sidebar → **Load demo student** → **Careers**.*
+*Sidebar → **Load demo student** (faster than typing). Then go to **Onboarding**
+and click **Use a sample** so the extraction report renders.*
 
-> "Twenty-four roles scored against her. Skill fit 60, interest fit 25, market
-> reality 15 — and a penalty for hard blockers, so you can't 'match' a backend
-> role with no SQL."
+> "It reads a resume the way a recruiter does — it scores *claim strength*.
+> 'Built six React components used daily by forty staff' weighs far more than
+> 'familiar with React'."
 
-*Open **Backend Engineer** → scroll to "Anatomy of the score".*
+*Point at a card tagged `semantic`.*
 
-> "Every point is traceable. These skills are clearing the bar and contributing
-> this many points. These are holding her back. She can argue with this
-> recommendation — that's deliberate."
-
-*Click the compare icon on an adjacent role.*
-
-> "And pivots are priced in hours, not vibes."
+> "These had **no keyword match at all**. They were found by embedding the
+> sentence into a vector space built from our own skill graph. And every skill
+> shows the exact line it came from."
 
 ---
 
-### 1:50 – 2:30 · The roadmap (the centrepiece)
+### 1:05 – 1:25 · The assessment
+
+*Go to **Assessment** → Start. Answer two or three.*
+
+> "Self-report is the least reliable signal in career tools, so this is a real
+> psychometric test — two-parameter IRT. Watch the strip: ability estimate,
+> standard error, and the information value of the question it just picked. Get
+> one right and difficulty climbs; miss one and it backs off."
+
+*Don't finish all of them — jump on.*
+
+---
+
+### 1:25 – 1:50 · Fit × Readiness (Careers)
+
+*Go to **Careers**. The quadrant map is the hero.*
+
+> "Here's the fix for that 12% bug. A role can be exactly right for you and
+> still be far away — so we score **fit** and **readiness** separately.
+>
+> Pursue now. Build toward. Closer than it's suited. Not for you. One glance
+> answers 'where do I belong'."
+
+*Click a point to open a role → scroll to **Anatomy of the fit score** and the
+**stage ladder**.*
+
+> "Every point is traceable. And you don't arrive all at once — each stage
+> unlocks a different kind of opportunity."
+
+---
+
+### 1:50 – 2:15 · 🌟 Open-world role synthesis (the moment)
+
+*Back on **Careers**, scroll to the synthesiser. Click the example chip
+**"ML engineer for climate and satellite data"**.*
+
+> "Every career tool ships a fixed list. If your ambition isn't in the dropdown,
+> you're told it doesn't exist.
+>
+> So generative AI builds a **new node in the knowledge graph** — a real role
+> with a weighted requirement vector drawn from our 145-skill taxonomy…"
+
+*Result lands (~5s). Point at the requirement vector.*
+
+> "…every skill id validated against our taxonomy, nothing hallucinated. And
+> then the **same deterministic engine** scores her against it — fit, readiness,
+> gaps, roadmap, projects.
+>
+> **The AI proposes. The engine reasons.**"
+
+---
+
+### 2:15 – 2:40 · The roadmap and the plan diff
 
 *Go to **Roadmap**.*
 
-> "Here's what most tools get wrong. This isn't a list — it's a topological sort
-> over a 145-skill prerequisite graph. You'll never be told to learn Kubernetes
-> before Docker."
+> "Not a list — a topological sort over a 145-skill prerequisite graph. You'll
+> never be told to learn Kubernetes before Docker. Gaps are ranked by return on
+> hours, and the projects are picked by greedy set-cover.
+>
+> And it tells you what your horizon actually buys you, then names what it
+> can't fit instead of quietly promising everything."
 
-*Point at the Critical path strip. Then expand Phase 1.*
+*Now the money shot — drag **hours per week** from 12 to 25.*
 
-> "Gaps are ranked by **return on hours**, not by size — importance × deficit ×
-> market demand ÷ learning cost. And the projects aren't picked by vibe: it's a
-> greedy set-cover, so these four together exercise the maximum share of her gap
-> list instead of proving the same thing four times."
+> "Change the constraint and watch."
 
-*Now the money shot — drag the **hours per week** slider from 12 to 25.*
+*The **plan diff card** appears at the top.*
 
-> "Change the constraint and the entire plan recomputes — phases, weeks,
-> projects, deferred items, all of it."
-
-*Tick two tasks. Point at the readiness ring in the header moving.*
-
-*Click **Export Markdown** and show the downloaded file briefly.*
+> "That's adaptability made visible. Readiness moved, the plan got shorter,
+> System Design entered, a project was dropped because it's no longer the best
+> coverage per hour."
 
 ---
 
-### 2:30 – 2:50 · Job fit
+### 2:40 – 2:55 · Mock interview
 
-*Go to **Job Fit** → **Use a sample posting** → Analyse.*
+*Go to **Mock Interview** → Start. Let one question render.*
 
-> "Paste any real posting. It weights requirements by where they sit — must-have
-> outranks nice-to-have — and gives an honest verdict. Here it says **not yet**,
-> and tells her the two must-haves that would bin her resume, plus the quick wins
-> under 25 hours. A tool that never says 'don't apply' isn't helping anyone."
+> "Questions generated from *her* verified strengths, *her* critical gaps and
+> *her own* roadmap project — each one says why she's being asked it."
+
+*Paste a deliberately weak answer and submit.*
+
+> "And it grades honestly. Fifteen out of a hundred, with the exact rewrite
+> instruction — not 'be more specific'."
 
 ---
 
-### 2:50 – 3:05 · Grounded mentor + close
+### 2:55 – 3:10 · AI Inside + close
 
-*Go to **Mentor** → click the **Grounding** eye icon.*
+*Go to **AI Inside**. Click **Test round-trip**.*
 
-> "And the mentor can only talk about her actual data. This is the exact block
-> it's given — you can read it. With no API key it answers straight from the
-> engine. With a key, a model rewrites the same grounded facts and is told never
-> to invent a number."
-
-*Ask: "Should I switch to data analytics?" Let it answer.*
-
-> "Deterministic core, optional LLM. Every score has a formula behind it.
+> "Eleven intelligence touchpoints, each mapped to its layer, its technique and
+> its fallback. Live provider test. Every third-party service declared.
+>
+> And here's the part I'd defend hardest: remove the API key and the scores, the
+> matches, the gaps and the roadmap are **identical**. The model never decides a
+> number.
+>
 > That's Trajectory."
 
 ---
 
-## Things to make sure appear on screen
+## Shot checklist
 
+- [ ] Scenario runner showing brief-expected vs produced, side by side
 - [ ] A `semantic` tag in the extraction report
-- [ ] The live θ / SE / info strip during the assessment
-- [ ] "Anatomy of the score" with per-skill contributions
-- [ ] The critical-path chain on the roadmap
-- [ ] The hours-per-week slider causing a visible replan
-- [ ] The Markdown export
-- [ ] A **not-yet** verdict on Job Fit
-- [ ] The raw grounding block in the mentor
-- [ ] The `Deterministic · no key needed` badge in the sidebar
+- [ ] Live θ / SE / info strip during the assessment
+- [ ] The Fit × Readiness quadrant map
+- [ ] Role synthesis completing live, with the validated requirement vector
+- [ ] Hours slider triggering the **plan diff** card
+- [ ] Mock interview question showing its "why you're being asked this"
+- [ ] A harsh grade with specific rewrite instructions
+- [ ] `/ai` round-trip test going green
 
-## If you have 60 seconds, not 3 minutes
+## 60-second cut, if you run out of time
 
-Load demo student → Roadmap (slider replan) → Job Fit (sample) → Mentor (grounding toggle). That's the whole thesis.
+Scenario runner → Careers quadrant map → role synthesis → hours slider + plan
+diff → `/ai`. That's the whole thesis.
+
+## After recording
+
+1. Upload to Google Drive, set to **"Anyone with the link can view"**
+2. Paste the link into the README placeholder at the top
+3. Push, confirm the repo is **public**, submit the link on Unstop
