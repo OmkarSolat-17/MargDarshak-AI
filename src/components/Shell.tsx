@@ -10,7 +10,6 @@ import {
   MessageSquareText,
   Mic,
   ScanSearch,
-  Sparkles,
   Target,
   RotateCcw,
   PlayCircle,
@@ -20,6 +19,7 @@ import {
   Cpu,
   FileText,
 } from "lucide-react";
+import { BrandMark } from "./BrandMark";
 import { useApp } from "./providers";
 import { Badge, cn, Ring } from "./ui";
 
@@ -56,12 +56,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         )}
       >
         <Link href="/" className="flex items-center gap-2.5 border-b border-ink-700 px-5 py-[18px]">
-          <div className="relative grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-volt-500 to-aqua-500">
-            <Sparkles className="h-4 w-4 text-white" strokeWidth={2.5} />
+          <div className="relative shrink-0">
+            <BrandMark size={34} />
             <span className="pulse-ring absolute inset-0 rounded-lg border border-volt-400" />
           </div>
           <div>
-            <div className="text-[15px] font-bold leading-none tracking-tight text-white">Lakshya</div>
+            <div className="text-[15px] font-bold leading-none tracking-tight text-white">
+              MargDarshak <span className="text-volt-300">AI</span>
+            </div>
             <div className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-mist-500">
               AI Career Platform
             </div>

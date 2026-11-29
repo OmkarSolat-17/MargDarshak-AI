@@ -1,4 +1,4 @@
-# Lakshya — single-stage-friendly multi-stage build.
+# MargDarshak — single-stage-friendly multi-stage build.
 # Produces a self-contained Next.js standalone server with a writable data dir.
 
 FROM node:22-bookworm-slim AS deps
@@ -20,15 +20,15 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
-ENV LAKSHYA_DATA_DIR=/data
+ENV MARGDARSHAK_DATA_DIR=/data
 
-RUN useradd -m -u 1001 lakshya && mkdir -p /data && chown -R lakshya:lakshya /data
+RUN useradd -m -u 1001 margdarshak && mkdir -p /data && chown -R margdarshak:margdarshak /data
 
 COPY --from=builder /app/public ./public
-COPY --from=builder --chown=lakshya:lakshya /app/.next/standalone ./
-COPY --from=builder --chown=lakshya:lakshya /app/.next/static ./.next/static
+COPY --from=builder --chown=margdarshak:margdarshak /app/.next/standalone ./
+COPY --from=builder --chown=margdarshak:margdarshak /app/.next/static ./.next/static
 
-USER lakshya
+USER margdarshak
 EXPOSE 3000
 VOLUME ["/data"]
 

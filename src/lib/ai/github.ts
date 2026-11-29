@@ -99,7 +99,7 @@ export async function analyseGithub(username: string): Promise<GithubReport> {
   try {
     const headers: Record<string, string> = {
       accept: "application/vnd.github+json",
-      "user-agent": "lakshya-career-os",
+      "user-agent": "margdarshak-career-os",
     };
     if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 

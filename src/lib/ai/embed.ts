@@ -1,7 +1,7 @@
 /**
  * A tiny, dependency-free semantic text encoder.
  *
- * Lakshya has to run with zero API keys and zero model downloads (a judge
+ * MargDarshak has to run with zero API keys and zero model downloads (a judge
  * should be able to `npm i && npm run dev` and see everything work), so we
  * build our own vector space instead of calling an embedding API:
  *

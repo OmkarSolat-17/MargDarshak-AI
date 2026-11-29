@@ -1,7 +1,7 @@
 /**
  * Provider-agnostic LLM adapter.
  *
- * Lakshya is a **hybrid intelligence** system. The deterministic engine in
+ * MargDarshak is a **hybrid intelligence** system. The deterministic engine in
  * this folder computes every score, match, gap and plan — those are maths, and
  * maths should be auditable, reproducible and explainable. The generative
  * layer handles the things maths genuinely cannot:
@@ -31,7 +31,7 @@ export interface LlmResult {
 }
 
 export function detectProvider(): { provider: LlmProvider; model: string } {
-  const override = process.env.LAKSHYA_MODEL;
+  const override = process.env.MARGDARSHAK_MODEL;
   if (process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY) {
     return { provider: "google", model: override || "" };
   }
@@ -100,15 +100,15 @@ async function listGoogleModels(key: string): Promise<string[]> {
       return cachedModelList;
     }
   } catch (err) {
-    console.warn("[lakshya] model discovery failed:", (err as Error).message);
+    console.warn("[margdarshak] model discovery failed:", (err as Error).message);
   }
   return [];
 }
 
 async function resolveGoogleModel(key: string): Promise<string> {
   if (cachedGoogleModel) return cachedGoogleModel;
-  if (process.env.LAKSHYA_MODEL) {
-    cachedGoogleModel = process.env.LAKSHYA_MODEL;
+  if (process.env.MARGDARSHAK_MODEL) {
+    cachedGoogleModel = process.env.MARGDARSHAK_MODEL;
     return cachedGoogleModel;
   }
   const usable = await listGoogleModels(key);
@@ -116,7 +116,7 @@ async function resolveGoogleModel(key: string): Promise<string> {
     const hit = usable.find((n) => pattern.test(n));
     if (hit) {
       cachedGoogleModel = hit;
-      console.log(`[lakshya] Gemini model resolved: ${hit}`);
+      console.log(`[margdarshak] Gemini model resolved: ${hit}`);
       return hit;
     }
   }
@@ -238,7 +238,7 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
         if (attempt === 2) {
           const alt = await nextGoogleModel(key, model);
           if (alt && alt !== model) {
-            console.warn(`[lakshya] ${model} unavailable, failing over to ${alt}`);
+            console.warn(`[margdarshak] ${model} unavailable, failing over to ${alt}`);
             model = alt;
             cachedGoogleModel = alt;
           }
@@ -327,7 +327,7 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
     return { text, provider, model, ms: Date.now() - started };
   } catch (err) {
     lastError = (err as Error).message;
-    console.warn("[lakshya] LLM call failed, using deterministic fallback:", lastError);
+    console.warn("[margdarshak] LLM call failed, using deterministic fallback:", lastError);
     return null;
   }
 }
@@ -353,7 +353,7 @@ export function parseJson<T>(raw: string): T | null {
   }
 }
 
-export const MENTOR_SYSTEM = `You are Lakshya's career mentor for Indian students and early-career engineers.
+export const MENTOR_SYSTEM = `You are MargDarshak's career mentor for Indian students and early-career engineers.
 
 Hard rules:
 - You are given a GROUNDING block containing the student's verified profile, their skill-gap analysis and their generated roadmap. Every factual claim about THIS student must come from that block.

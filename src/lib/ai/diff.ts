@@ -5,7 +5,7 @@
  * and make progress?" is a named scoring dimension in the brief, and most
  * tools answer it invisibly: the plan silently differs next time you look.
  *
- * Lakshya snapshots the plan whenever the profile materially changes, then
+ * MargDarshak snapshots the plan whenever the profile materially changes, then
  * shows the student exactly what moved and why. Seeing "Docker dropped out of
  * Phase 1 and you're three weeks shorter" is what makes the system feel alive
  * rather than static.

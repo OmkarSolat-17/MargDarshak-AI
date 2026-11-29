@@ -6,7 +6,7 @@
  * "developer advocate" gets told, in effect, that their ambition isn't in the
  * dropdown.
  *
- * This is the part of Lakshya where generative AI does something the
+ * This is the part of MargDarshak where generative AI does something the
  * deterministic engine genuinely cannot: it reads a free-text career
  * aspiration and **synthesises a new node for the knowledge graph** — a role
  * with a weighted requirement vector drawn from our existing 145-skill
@@ -262,7 +262,7 @@ export async function synthesizeRole(query: string): Promise<SynthesizedRole | n
       const role = sanitise(raw, clean, anchors);
       if (role) return role;
     }
-    console.warn("[lakshya] role synthesis returned unusable JSON; falling back to vector blend");
+    console.warn("[margdarshak] role synthesis returned unusable JSON; falling back to vector blend");
   }
 
   return vectorBlend(clean);

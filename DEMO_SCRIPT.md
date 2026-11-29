@@ -19,7 +19,7 @@
 > don't have is an honest measurement of where they stand, a target they can
 > defend, and a plan in the right order.
 >
-> Lakshya treats career confusion as a measurement problem. Seven
+> MargDarshak treats career confusion as a measurement problem. Seven
 > deterministic algorithms do the maths. Generative AI does the three things
 > maths can't."
 
@@ -197,7 +197,7 @@ and click **Use a sample** so the extraction report renders.*
 > matches, the gaps and the roadmap are **identical**. The model never decides a
 > number.
 >
-> That's Lakshya."
+> That's MargDarshak."
 
 ---
 

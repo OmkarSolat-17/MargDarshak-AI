@@ -13,7 +13,6 @@ import {
   Mic,
   Network,
   ScanSearch,
-  Sparkles,
   Target,
   Wand2,
 } from "lucide-react";
@@ -23,6 +22,7 @@ import { QUESTIONS } from "@/lib/data/questions";
 import { PROJECTS } from "@/lib/data/projects";
 import { RESOURCES } from "@/lib/data/resources";
 import { TOUCHPOINT_COUNTS } from "@/lib/data/touchpoints";
+import { BrandMark } from "@/components/BrandMark";
 
 const QUESTIONS_ASKED = [
   {
@@ -109,11 +109,11 @@ export default function Landing() {
         {/* ---------------------------------------------------------- nav */}
         <header className="flex items-center justify-between py-7">
           <div className="flex items-center gap-2.5">
-            <div className="relative grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-volt-500 to-aqua-500">
-              <Sparkles className="h-4.5 w-4.5 text-white" strokeWidth={2.5} />
-            </div>
+            <BrandMark size={38} />
             <div>
-              <div className="text-[17px] font-bold leading-none tracking-tight text-white">Lakshya</div>
+              <div className="text-[17px] font-bold leading-none tracking-tight text-white">
+                MargDarshak <span className="text-volt-300">AI</span>
+              </div>
               <div className="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-mist-500">
                 AI Career Development Platform
               </div>
@@ -138,9 +138,9 @@ export default function Landing() {
           </div>
 
           <p className="mb-4 text-[13px] text-mist-400">
-            <span lang="hi" className="text-mist-200">लक्ष्य</span>{" "}
+            <span lang="hi" className="text-mist-200">मार्गदर्शक</span>{" "}
             <span className="text-mist-500">· Hindi for</span>{" "}
-            <em className="not-italic text-mist-200">&ldquo;the target&rdquo;</em>
+            <em className="not-italic text-mist-200">&ldquo;the one who shows the way&rdquo;</em>
           </p>
 
           <h1 className="max-w-4xl text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-white md:text-[4rem]">
@@ -151,7 +151,7 @@ export default function Landing() {
           <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-mist-300">
             Students don&apos;t lack advice — they drown in it. What they lack is an honest
             measurement of where they stand, a defensible target, and a plan that respects the order
-            things have to be learned in. Lakshya computes all three, and shows its working.
+            things have to be learned in. MargDarshak computes all three, and shows its working.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">

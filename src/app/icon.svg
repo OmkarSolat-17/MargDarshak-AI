@@ -1,14 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="md-path" x1="0" y1="1" x2="1" y2="0">
       <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="md-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.45"/>
     </linearGradient>
   </defs>
+
   <rect width="32" height="32" rx="8" fill="#05060b"/>
-  <rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="url(#g)" stroke-opacity="0.45" stroke-width="1.5"/>
-  <!-- a rising lakshya -->
-  <path d="M6 24 C 12 24, 14 10, 26 8" fill="none" stroke="url(#g)" stroke-width="2.75" stroke-linecap="round"/>
-  <circle cx="6" cy="24" r="2.4" fill="#6366f1"/>
-  <circle cx="26" cy="8" r="2.8" fill="#22d3ee"/>
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="url(#md-edge)" stroke-width="1.5"/>
+
+  <!-- the way: a guided path climbing from where you are to where you're going -->
+  <path d="M7.5 24.5 C 12 24.5, 13.5 16.5, 18 13 S 23.5 8.5, 24.5 7.5"
+        fill="none" stroke="url(#md-path)" stroke-width="2.4"
+        stroke-linecap="round" stroke-dasharray="0.1 4.6"/>
+
+  <!-- origin: where the student stands today -->
+  <circle cx="7.5" cy="24.5" r="2.6" fill="none" stroke="#818cf8" stroke-width="1.6"/>
+
+  <!-- destination: the target, with a guiding halo -->
+  <circle cx="24" cy="8" r="6.2" fill="#22d3ee" opacity="0.14"/>
+  <circle cx="24" cy="8" r="3.5" fill="#22d3ee"/>
+  <circle cx="24" cy="8" r="1.4" fill="#05060b"/>
 </svg>

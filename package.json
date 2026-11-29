@@ -1,8 +1,8 @@
 {
-  "name": "lakshya",
+  "name": "margdarshak",
   "version": "1.0.0",
   "private": true,
-  "description": "Lakshya (\u0932\u0915\u094d\u0937\u094d\u092f, \u201cthe target\u201d) \u2014 an AI-powered career development platform that turns career confusion into a target you can defend.",
+  "description": "MargDarshak AI (\u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0915, \u201cthe one who shows the way\u201d) \u2014 an AI-powered career development platform that turns career confusion into a target you can defend.",
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",

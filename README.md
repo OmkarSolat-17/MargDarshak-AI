@@ -1,8 +1,8 @@
 <div align="center">
 
-# Lakshya
+# MargDarshak AI
 
-### **लक्ष्य** — Hindi for *“the target”.*
+### **मार्गदर्शक** — Hindi for *“the one who shows the way”.*
 
 ### An AI-powered career development platform that turns career confusion into a target you can defend.
 
@@ -244,7 +244,7 @@ Competitive — so a 12-week plan reports what it actually achieves.
 
 ```bash
 git clone <this-repo>
-cd lakshya
+cd margdarshak
 npm install
 npm run dev
 ```
@@ -283,7 +283,7 @@ also supported via a single env var.
 ### Deploying
 
 ```bash
-docker build -t lakshya . && docker run -p 3000:3000 -v lakshya-data:/data lakshya
+docker build -t margdarshak . && docker run -p 3000:3000 -v margdarshak-data:/data margdarshak
 ```
 Or push to GitHub and point **Render → New → Blueprint** at the repo
 (`render.yaml` is included, with a persistent disk for SQLite).
@@ -358,6 +358,6 @@ external AI service is contacted at all.
 
 <div align="center">
 
-**Lakshya** — because “study harder” was never the advice anyone needed.
+**MargDarshak AI** — because “study harder” was never the advice anyone needed.
 
 </div>

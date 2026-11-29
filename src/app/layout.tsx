@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lakshya — AI-Powered Career Development Platform",
+  title: "MargDarshak AI — Career Development Platform",
   description:
-    "Lakshya turns career confusion into a target you can defend: verified skill assessment, explainable role matching, and a prerequisite-aware learning roadmap.",
-  applicationName: "Lakshya",
+    "MargDarshak AI turns career confusion into a target you can defend: verified skill assessment, explainable role matching, and a prerequisite-aware learning roadmap.",
+  applicationName: "MargDarshak AI",
 };
 
 export const viewport: Viewport = {
