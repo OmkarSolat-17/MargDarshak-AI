@@ -14,12 +14,12 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers";
 import { Badge, Card, Meter, SectionTitle, cn } from "@/components/ui";
-import { ROLE_BY_ID } from "@/lib/data/roles";
+import { resolveRole } from "@/lib/roleRegistry";
 import type { DiscoveryAnswer, DiscoveryPair, DiscoveryResult } from "@/lib/ai/discover";
 import type { RoleMatch } from "@/lib/types";
 
 export default function DiscoverPage() {
-  const { refresh, patchProfile } = useApp();
+  const { state, refresh, patchProfile } = useApp();
   const router = useRouter();
 
   const [started, setStarted] = useState(false);
@@ -164,7 +164,7 @@ export default function DiscoverPage() {
           />
           <div className="space-y-2">
             {(matches ?? []).slice(0, 5).map((m, i) => {
-              const role = ROLE_BY_ID.get(m.roleId);
+              const role = state ? resolveRole(state.profile, m.roleId) : undefined;
               if (!role) return null;
               return (
                 <div

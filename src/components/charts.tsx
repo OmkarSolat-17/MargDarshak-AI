@@ -207,6 +207,10 @@ export function QuadrantMap({
   height?: number;
   onSelect?: (roleId: string) => void;
 }) {
+  // No point labels. Recharts wraps them into a stacked blob wherever roles
+  // cluster, and the quadrant cards below already name every role with its
+  // scores — the target is identifiable here by its white ring.
+
   const colour = (q: string, target: boolean) => {
     if (target) return "#ffffff";
     return q === "pursue-now"
@@ -268,6 +272,7 @@ export function QuadrantMap({
         />
         <Scatter
           data={data.map((d) => ({ ...d, z: d.isTarget ? 3 : 1 }))}
+          isAnimationActive={false}
           onClick={(e: unknown) => {
             const pt = e as { payload?: QuadrantPoint };
             if (pt?.payload && onSelect) onSelect(pt.payload.roleId);

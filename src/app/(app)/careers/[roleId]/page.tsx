@@ -19,7 +19,7 @@ import { useApp } from "@/components/providers";
 import { Badge, Card, Empty, Meter, SectionTitle, Skeleton, Stat, cn } from "@/components/ui";
 import { GapBars, SkillRadar } from "@/components/charts";
 import { SALARY_NOTE, type Role } from "@/lib/data/roles";
-import { SKILL_BY_ID } from "@/lib/data/skills";
+import { SKILL_BY_ID, shortSkillName } from "@/lib/data/skills";
 import type { RoleMatch } from "@/lib/types";
 import type { GapAnalysis } from "@/lib/ai/gap";
 import type { ProjectIdea } from "@/lib/data/projects";
@@ -78,7 +78,7 @@ export default function RolePage({ params }: { params: Promise<{ roleId: string 
     .sort((a, b) => b.weight - a.weight)
     .slice(0, 9)
     .map((req) => ({
-      skill: SKILL_BY_ID.get(req.skillId)?.name.split(" ").slice(0, 2).join(" ") ?? req.skillId,
+      skill: shortSkillName(req.skillId),
       you: state?.profile.skills[req.skillId]?.level ?? 0,
       target: req.target,
     }));

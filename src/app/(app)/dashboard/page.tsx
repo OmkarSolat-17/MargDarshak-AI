@@ -18,21 +18,21 @@ import { Badge, Card, Empty, Meter, Ring, SectionTitle, Skeleton, Stat, cn } fro
 import { CategoryBars, ProjectionChart, SkillRadar } from "@/components/charts";
 import { ScenarioRunner } from "@/components/ScenarioRunner";
 import { PlanDiff } from "@/components/PlanDiff";
-import { CATEGORY_META, SKILL_BY_ID, type SkillCategory } from "@/lib/data/skills";
-import { ROLE_BY_ID } from "@/lib/data/roles";
+import { CATEGORY_META, SKILL_BY_ID, shortSkillName, type SkillCategory } from "@/lib/data/skills";
+import { resolveRole } from "@/lib/roleRegistry";
 
 export default function DashboardPage() {
   const { state, loading, loadDemo, busy, toggle } = useApp();
 
   const radar = useMemo(() => {
     if (!state?.gap || !state.targetRoleId) return [];
-    const role = ROLE_BY_ID.get(state.targetRoleId);
+    const role = resolveRole(state.profile, state.targetRoleId);
     if (!role) return [];
     return [...role.skills]
       .sort((a, b) => b.weight - a.weight)
       .slice(0, 9)
       .map((req) => ({
-        skill: SKILL_BY_ID.get(req.skillId)?.name.split(" ").slice(0, 2).join(" ") ?? req.skillId,
+        skill: shortSkillName(req.skillId),
         you: state.profile.skills[req.skillId]?.level ?? 0,
         target: req.target,
       }));
@@ -99,7 +99,7 @@ export default function DashboardPage() {
   }
 
   const { readiness, matches, gap, roadmap, profile, progress } = state;
-  const target = state.targetRoleId ? ROLE_BY_ID.get(state.targetRoleId) : null;
+  const target = state.targetRoleId ? resolveRole(state.profile, state.targetRoleId) : null;
   const targetMatch = matches.find((m) => m.roleId === state.targetRoleId);
   const verified = Object.values(profile.skills).filter((s) => s.verified).length;
 
@@ -313,7 +313,10 @@ export default function DashboardPage() {
           />
           <div className="space-y-2">
             {matches.slice(0, 4).map((m) => {
-              const role = ROLE_BY_ID.get(m.roleId)!;
+              // Synthesised roles live on the profile, not in the built-in
+              // table — resolve against both, and never assert non-null.
+              const role = resolveRole(state.profile, m.roleId);
+              if (!role) return null;
               const isTarget = m.roleId === state.targetRoleId;
               return (
                 <Link

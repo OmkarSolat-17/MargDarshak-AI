@@ -8,7 +8,8 @@ import { useApp } from "@/components/providers";
 import { Badge, Card, Empty, Meter, SectionTitle, Skeleton, cn } from "@/components/ui";
 import { QuadrantMap } from "@/components/charts";
 import { RoleSynthesizer } from "@/components/RoleSynthesizer";
-import { ROLE_BY_ID, ROLE_FAMILIES, SALARY_NOTE } from "@/lib/data/roles";
+import { ROLE_FAMILIES, SALARY_NOTE } from "@/lib/data/roles";
+import { resolveRole } from "@/lib/roleRegistry";
 import { QUADRANT_META, type Quadrant } from "@/lib/ai/match";
 
 type SortKey = "score" | "fit" | "readiness" | "speed" | "salary";
@@ -27,7 +28,7 @@ export default function CareersPage() {
     if (!state) return [];
     const needle = q.trim().toLowerCase();
     const list = state.matches
-      .map((m) => ({ m, role: ROLE_BY_ID.get(m.roleId)! }))
+      .map((m) => ({ m, role: resolveRole(state.profile, m.roleId)! }))
       .filter(({ role }) => {
         if (!role) return false;
         if (family !== "all" && role.family !== family) return false;
@@ -54,7 +55,7 @@ export default function CareersPage() {
     () =>
       (state?.matches ?? []).map((m) => ({
         roleId: m.roleId,
-        title: ROLE_BY_ID.get(m.roleId)?.title ?? m.roleId,
+        title: (state ? resolveRole(state.profile, m.roleId) : undefined)?.title ?? m.roleId,
         fit: m.fit,
         readiness: m.readiness,
         quadrant: m.quadrant,
@@ -158,7 +159,7 @@ export default function CareersPage() {
               </div>
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {roles.slice(0, quadrant === "not-for-you" ? 3 : 9).map((m) => (
-                  <RoleCard key={m.roleId} m={m} targetId={state.targetRoleId} />
+                  <RoleCard key={m.roleId} m={m} targetId={state.targetRoleId} profile={state.profile} />
                 ))}
               </div>
             </div>
@@ -224,7 +225,7 @@ export default function CareersPage() {
                     {state.targetRoleId === best.roleId && <Badge tone="good">current target</Badge>}
                   </div>
                   <h3 className="text-2xl font-bold tracking-tight text-white">
-                    {ROLE_BY_ID.get(best.roleId)?.title}
+                    {resolveRole(state.profile, best.roleId)?.title ?? best.roleId}
                   </h3>
                   <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-mist-300">{best.rationale}</p>
                   <div className="mt-4 flex flex-wrap gap-3">
@@ -270,7 +271,7 @@ export default function CareersPage() {
 
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {rows.map(({ m }) => (
-              <RoleCard key={m.roleId} m={m} targetId={state.targetRoleId} />
+              <RoleCard key={m.roleId} m={m} targetId={state.targetRoleId} profile={state.profile} />
             ))}
           </div>
           {rows.length === 0 && <Empty title="No roles match that filter" body="Try a broader search." />}
@@ -285,11 +286,13 @@ export default function CareersPage() {
 function RoleCard({
   m,
   targetId,
+  profile,
 }: {
   m: import("@/lib/types").RoleMatch;
   targetId: string | null;
+  profile: import("@/lib/types").Profile;
 }) {
-  const role = ROLE_BY_ID.get(m.roleId);
+  const role = resolveRole(profile, m.roleId);
   if (!role) return null;
   const isTarget = targetId === m.roleId;
 

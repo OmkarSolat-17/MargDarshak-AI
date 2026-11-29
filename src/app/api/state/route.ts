@@ -20,7 +20,9 @@ export async function GET(req: NextRequest) {
   return withSession(req, ({ userId }) => {
     const profile = getProfile(userId) ?? emptyProfile(userId);
     const progress = getProgress(userId);
-    const matches = rankRoles(profile, 24);
+    // No hard limit: a synthesised role must not silently push a built-in
+    // one out of the career map.
+    const matches = rankRoles(profile);
     const targetRoleId = profile.targetRoleId ?? (profile.onboarded ? matches[0]?.roleId ?? null : null);
     const readiness = computeReadiness(profile, progress, targetRoleId ?? undefined);
     const gap = targetRoleId ? analyseGap(profile, targetRoleId) : null;
