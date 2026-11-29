@@ -2,7 +2,7 @@
 /**
  * Rebrand the project in one command.
  *
- *   node scripts/rename.mjs Lakshya
+ *   node scripts/rename.mjs Disha
  *   node scripts/rename.mjs Naksha
  *
  * Replaces the product name everywhere it appears, case-aware, across source,
@@ -17,7 +17,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync, renameSync, existsS
 import path from "node:path";
 
 const NEW = process.argv[2];
-const OLD = process.argv[3] ?? "Trajectory";
+const OLD = process.argv[3] ?? "MargDarshak";
 
 if (!NEW || !/^[A-Z][A-Za-z]{2,15}$/.test(NEW)) {
   console.error("Usage: node scripts/rename.mjs <NewName> [OldName]");

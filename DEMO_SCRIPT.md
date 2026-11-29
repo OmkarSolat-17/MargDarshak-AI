@@ -9,6 +9,9 @@
 - [ ] `npm run dev`, open `http://localhost:3000`
 - [ ] Click **Reset my data** in the sidebar
 - [ ] Browser at 100% zoom, 1920×1080, other tabs closed
+- [ ] Next's floating **N** dev badge sits bottom-left in dev mode. It is harmless —
+      ignore it, or run `npm run build && npm start` to record against the
+      production build where it never appears
 - [ ] Do one silent dry run — the synthesis call takes ~5s and you want to talk through it, not wait in silence
 
 ---

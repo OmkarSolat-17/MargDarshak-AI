@@ -139,7 +139,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* ------------------------------------------------------------ main */}
-      <div className="relative z-10 flex min-h-screen flex-1 flex-col lg:ml-[248px]">
+      {/* min-w-0 is load-bearing: a flex item defaults to min-width:auto and so
+          refuses to shrink below its content's intrinsic width, which made the
+          whole page scroll sideways by ~100px on a phone. */}
+      <div className="relative z-10 flex min-h-screen min-w-0 flex-1 flex-col lg:ml-[248px]">
         <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-ink-700 bg-ink-950/80 px-5 py-3 backdrop-blur-xl">
           <button className="btn btn-ghost !px-2 !py-2 lg:hidden" onClick={() => setOpen((v) => !v)}>
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -172,7 +175,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-5 py-6 lg:px-8">{children}</main>
+        <main className="min-w-0 flex-1 px-5 py-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
