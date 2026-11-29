@@ -1,14 +1,33 @@
 <div align="center">
 
+<img src="src/app/icon.svg" width="76" alt="MargDarshak AI" />
+
 # MargDarshak AI
 
-### **मार्गदर्शक** — *“the one who shows the way”.*
+**मार्गदर्शक** — *“the one who shows the way”*
 
 ### An AI-powered career development platform that turns career confusion into a target you can defend.
 
-**Submission for the UnsaidTalks “Build Your Career AI” Hackathon — 29 November 2026**
+<br/>
 
-`Next.js 15` · `React 19` · `TypeScript (strict)` · `Google Gemini` · `Zero native dependencies` · `Works with zero API keys`
+[![Hackathon](https://img.shields.io/badge/UnsaidTalks-Build%20Your%20Career%20AI-6366f1?style=for-the-badge)](https://unstop.com/)
+[![License](https://img.shields.io/badge/License-MIT-22d3ee?style=for-the-badge)](LICENSE)
+
+<br/>
+
+![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript_strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
+![SQLite](https://img.shields.io/badge/node%3Asqlite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+
+![Zero keys](https://img.shields.io/badge/works_with-zero_API_keys-34d399?style=flat-square)
+![No native deps](https://img.shields.io/badge/native_dependencies-none-34d399?style=flat-square)
+![Typecheck](https://img.shields.io/badge/tsc_--noEmit-0_errors-34d399?style=flat-square)
+![Touchpoints](https://img.shields.io/badge/AI_touchpoints-16-818cf8?style=flat-square)
+![Skills](https://img.shields.io/badge/skill_graph-145_nodes_·_170_edges-818cf8?style=flat-square)
+![Roles](https://img.shields.io/badge/roles-24_modelled-818cf8?style=flat-square)
 
 </div>
 
@@ -26,7 +45,22 @@
   Set the Drive file to "Anyone with the link can view".
 -->
 
-**Live deployment:** `[PASTE YOUR HOSTED URL HERE, OR DELETE THIS LINE]`
+**🌐 Live deployment:** `[PASTE YOUR HOSTED URL HERE, OR DELETE THIS LINE]`
+
+---
+
+## Contents
+
+[The problem](#the-problem-stated-honestly) ·
+[What it does](#what-it-does) ·
+[Screenshots](#-screenshots) ·
+[How the AI works](#-how-the-ai-actually-works--hybrid-intelligence) ·
+[Calibration](#-calibrated-against-the-briefs-own-examples) ·
+[Architecture](#-architecture) ·
+[Run it](#-getting-started) ·
+[AI disclosure](#-ai-tools-apis-and-services-used) ·
+[Evaluation map](#-mapping-to-the-evaluation-criteria) ·
+[Limitations](#️-limitations-stated-up-front)
 
 ---
 
@@ -38,17 +72,13 @@ placement season that arrives faster than the advice can be acted on.
 
 What they actually lack is three things:
 
-1. **An honest measurement of where they stand.** Self-rating is the least
-   reliable signal in career tooling. Students under-rate what they can do and
-   badly over-rate what they have only watched a tutorial about.
-2. **A target they can defend.** “Become a Data Scientist” is a wish.
-   “You’re a 76% fit but only 7% ready; 12 weeks gets you to Foundation” is a plan.
-3. **An ordering.** Most roadmaps are flat lists. Real skills have
-   prerequisites, and studying them out of order is the single biggest source
-   of wasted student hours.
+> **1. An honest measurement of where they stand.** Self-rating is the least reliable signal in career tooling. Students under-rate what they can do and badly over-rate what they have only watched a tutorial about.
+>
+> **2. A target they can defend.** “Become a Data Scientist” is a wish. “You’re a 76% fit but only 7% ready; 12 weeks gets you to Foundation” is a plan.
+>
+> **3. An ordering.** Most roadmaps are flat lists. Real skills have prerequisites, and studying them out of order is the single biggest source of wasted student hours.
 
-**Career confusion is a measurement problem, not a motivation problem.**
-Everything here is built on that premise.
+### **Career confusion is a measurement problem, not a motivation problem.**
 
 The navigation is deliberately grouped into the brief’s own three questions —
 **Where I stand → Where I’m going → What I do next** — so the product reads as
@@ -58,23 +88,46 @@ one journey rather than a drawer of AI tools.
 
 ## What it does
 
-| Surface | What it gives the student |
-|---|---|
-| **Guided discovery** 🌟 | For “Career Goal: Not sure” — forced choices between *pairs of real work*, adaptively selected, inferring interests from behaviour rather than self-labelling |
-| **Onboarding** | Resume (PDF / text) + public GitHub → skill signals **with quoted evidence** and a confidence per skill |
-| **Adaptive assessment** | A real 2-parameter-logistic IRT test. Each item chosen by maximum Fisher information at your current ability estimate |
-| **Career discovery** | 24 roles on a **Fit × Readiness map** with four honest quadrants. Being early is not the same as being wrong |
-| **Open-world roles** 🌟 | Describe *any* career — AI synthesises a new role profile with a validated requirement vector, and the deterministic engine scores you against it |
-| **Skill-gap analysis** | Gaps ranked by **return on hours**, split technical vs professional, with prerequisite blockers named |
-| **Learning roadmap** | Prerequisite-correct plan that **fits the weeks you actually have**, opening on *“Do this next”* with what’s deferred stated explicitly |
-| **Project recommendations** | Portfolio projects chosen by **greedy weighted set-cover** over your gap list |
-| **Progress tracking** | A Career Readiness Score with five auditable components, tracked over time and projected forward |
-| **Plan diff** 🌟 | Change anything and see what moved: *“readiness +12, you moved into Entry-Job-Ready, plan 7 weeks shorter, Caching dropped out”* |
-| **Job-fit analyser** | Paste any real posting → apply / don’t-apply verdict, **seniority-aware** (an internship isn’t scored against a mid-level bar) |
-| **Resume Lab** 🌟 | Keyword-screen simulation, **claim-risk cross-check** (you list Docker, you scored 22 — only a product that tested you can say this), and bullet rewrites forbidden from inventing achievements |
-| **Interview prep + mock** | What a hiring loop for *your* role actually tests, weighted by round, plus AI-generated questions graded against a rubric |
-| **Grounded mentor** | Advice that can only cite your real numbers — with a toggle to read the exact grounding block |
-| **AI Inside** | Every intelligence touchpoint, its layer, its technique, its fallback, and a live provider round-trip test |
+| | Surface | What it gives the student |
+|:--:|---|---|
+| 🧭 | **Guided discovery** | For “Career Goal: Not sure” — forced choices between *pairs of real work*, adaptively selected, inferring interests from behaviour rather than self-labelling |
+| 📄 | **Onboarding** | Resume (PDF / text) + public GitHub → skill signals **with quoted evidence** and a confidence per skill |
+| 🎯 | **Adaptive assessment** | A real 2-parameter-logistic IRT test. Each item chosen by maximum Fisher information at your current ability estimate |
+| 🗺️ | **Career map** | 24 roles on a **Fit × Readiness** plot with four honest quadrants. Being early is not the same as being wrong |
+| ✨ | **Open-world roles** | Describe *any* career — AI synthesises a new role profile with a validated requirement vector, and the deterministic engine scores you against it |
+| 📊 | **Skill-gap analysis** | Gaps ranked by **return on hours**, split technical vs professional, with prerequisite blockers named |
+| 🛣️ | **Learning roadmap** | Prerequisite-correct plan that **fits the weeks you actually have**, opening on *“Do this next”*, with deferred work stated explicitly |
+| 🛠️ | **Project picks** | Portfolio projects chosen by **greedy weighted set-cover** over your gap list |
+| 📈 | **Progress tracking** | A Career Readiness Score with five auditable components, tracked over time and projected forward |
+| 🔀 | **Plan diff** | Change anything and see what moved: *“readiness +12, you moved into Entry-Job-Ready, plan 7 weeks shorter, Caching dropped out”* |
+| 🔍 | **Job-fit analyser** | Paste any real posting → apply / don’t-apply verdict, **seniority-aware** (an internship isn’t scored against a mid-level bar) |
+| 🧾 | **Resume Lab** | Keyword-screen simulation, **claim-risk cross-check** (*you list Docker, you scored 22*), and bullet rewrites forbidden from inventing achievements |
+| 🎙️ | **Interview prep + mock** | What a hiring loop for *your* role actually tests, weighted by round, plus AI questions graded against a rubric |
+| 💬 | **Grounded mentor** | Advice that can only cite your real numbers — with a toggle to read the exact grounding block |
+| 🔬 | **AI Inside** | Every intelligence touchpoint, its layer, its technique, its fallback, and a live provider round-trip test |
+
+---
+
+## 📸 Screenshots
+
+<div align="center">
+
+**Dashboard** — the journey strip, readiness breakdown, and this week’s plan
+![Dashboard](docs/screenshots/dashboard.jpg)
+
+**Career map** — fit × readiness, four quadrants, your target ringed in cyan
+![Career map](docs/screenshots/career-map.jpg)
+
+**Roadmap** — opens on *“Do this next”*; the narrative is one click away
+![Roadmap](docs/screenshots/roadmap.jpg)
+
+**Resume Lab** — the check only a product that tested you can run
+![Resume Lab](docs/screenshots/resume-lab.jpg)
+
+**AI Inside** — all 16 touchpoints, their layer, technique and fallback
+![AI transparency](docs/screenshots/ai-transparency.jpg)
+
+</div>
 
 ---
 
@@ -82,13 +135,25 @@ one journey rather than a drawer of AI tools.
 
 > **The design rule:** maths that should be auditable is computed
 > deterministically; judgement that genuinely needs a language model gets one.
-> A career recommendation you cannot audit is one you should not trust.
+> **A career recommendation you cannot audit is one you should not trust.**
 
-**16 mapped touchpoints — 11 deterministic, 4 generative, 1 hybrid.** Every one
-is listed with its technique and its fallback on the in-app **`/ai`** page,
+<div align="center">
+
+| Layer | Count | Role |
+|---|:--:|---|
+| 🧮 **Deterministic** | **11** | Every score, match, gap, schedule and ranking |
+| ✨ **Generative** | **4** | Things code genuinely cannot do |
+| 🔗 **Hybrid** | **1** | Grounded facts, model-written prose |
+
+</div>
+
+All 16 are listed with technique and fallback on the in-app **`/ai`** page,
 which also runs a live round-trip against your provider.
 
-### Deterministic layer — always available
+<details>
+<summary><b>🧮 The deterministic layer — 9 algorithms, always available</b></summary>
+
+<br/>
 
 **1 · A hand-built semantic vector space** — `lib/ai/embed.ts`
 No embedding API, no model download. Unigrams + bigrams + character 4-grams,
@@ -138,32 +203,40 @@ Pair selection combines discrimination among the leading roles with an
 exploration bonus on dimensions we know least about.
 
 **9 · Resume claim-risk cross-check** — `lib/ai/resume.ts`
-A join between what the resume claims and what the assessment proved. No
+A join between what the resume *claims* and what the assessment *proved*. No
 standalone resume tool can run this, because none of them tested you.
 
-### Generative layer — what code genuinely cannot do
+</details>
+
+<details>
+<summary><b>✨ The generative layer — what code genuinely cannot do</b></summary>
+
+<br/>
 
 **🌟 Open-world role synthesis** — `lib/ai/synthesize.ts`
 Type *“ML engineer for climate and satellite data”* and the model synthesises a
 **new node for the knowledge graph**: a role with a weighted requirement vector
 drawn from our 145-skill taxonomy. Every downstream number is then computed by
-the **same deterministic engine** used for built-in roles. **The AI proposes;
-the engine reasons.** Generated structure is never trusted — skill ids are
-validated, weights clamped, and a mostly-hallucinated response is rejected.
+the **same deterministic engine** used for built-in roles.
+**The AI proposes; the engine reasons.**
+Generated structure is never trusted — skill ids are validated, weights
+clamped, and a mostly-hallucinated response is rejected.
 
-**AI mock interview** — `lib/ai/interview.ts`
+**🎙️ AI mock interview** — `lib/ai/interview.ts`
 Questions written from your verified strengths, your critical gaps and your own
-roadmap projects, each with a one-line justification. Answers graded against a
-four-part rubric with a model answer.
+roadmap projects, each with a one-line justification for why *you* are being
+asked it. Answers graded against a four-part rubric with a model answer.
 
-**Resume bullet rewriting** — `lib/ai/resume.ts`
-Outcome-first rewrites under a hard rule: never invent an achievement. Where a
-number is missing it returns a bracketed placeholder naming what to measure.
+**🧾 Resume bullet rewriting** — `lib/ai/resume.ts`
+Outcome-first rewrites under a hard rule: **never invent an achievement.** Where
+a number is missing it returns a bracketed placeholder naming what to measure.
 
-**Grounded mentor** — `lib/ai/mentor.ts`
+**💬 Grounded mentor** — `lib/ai/mentor.ts`
 A grounding block is assembled from the engine, then the model rewrites the
 engine’s own draft under a strict no-invented-numbers rule. **The mentor UI has
 a toggle that shows you the raw block.**
+
+</details>
 
 ### Without an API key, nothing breaks
 
@@ -183,9 +256,9 @@ project selection are identical either way.
 ## 📐 Calibrated against the brief’s own examples
 
 The three worked examples in the problem statement are wired in as **one-click
-presets** (on the dashboard). Building them found four real bugs:
+presets** on the dashboard. Building them found four real bugs:
 
-| Problem found | Fix |
+| 🐛 Problem found | ✅ Fix |
 |---|---|
 | A 2nd-year with Python + maths + AI interest scored **12%** for ML Engineer | Split fit from readiness. Same student now reads **fit 74 / readiness 7, “build toward”** |
 | Example 2 reported **“no existing skills”** for a student with HTML/CSS/JS | Partial credit + an *existing foundation* panel, which the brief explicitly expects |
@@ -225,6 +298,7 @@ stages** — Explorer → Foundation → Internship-Ready → Entry-Ready → Co
 **11 pages · 21 API routes.**
 
 ### Knowledge base (hand-authored, `src/lib/data/`)
+
 | File | Contents |
 |---|---|
 | `skills.ts` | **145 skills**, 170 prerequisite edges, 741 alias entries |
@@ -242,7 +316,7 @@ stages** — Explorer → Foundation → Internship-Ready → Entry-Ready → Co
 ## 🚀 Getting started
 
 ```bash
-git clone <this-repo>
+git clone https://github.com/<your-username>/margdarshak.git
 cd margdarshak
 npm install
 npm run dev
@@ -250,25 +324,25 @@ npm run dev
 
 Open **http://localhost:3000** → click **“Load demo student”** in the sidebar.
 
-No `.env`, no database setup, no signup, **and no build toolchain** — there are
-no native addons in the dependency tree, so `npm install` is pure JavaScript on
-every platform and every Node version from 18 up.
+> **No `.env`, no database setup, no signup, and no build toolchain.** There are
+> no native addons in the dependency tree, so `npm install` is pure JavaScript
+> on every platform and every Node version from 18 up.
 
-> Storage uses Node’s built-in `node:sqlite` where available (Node 22.5+) and
-> transparently falls back to a JSON file store otherwise. `/ai` reports which
-> one you got. This replaced `better-sqlite3`, which required a C++ compiler on
-> any Node version it hadn’t shipped prebuilt binaries for.
+Storage uses Node’s built-in `node:sqlite` where available (Node 22.5+) and
+transparently falls back to a JSON file store otherwise. `/ai` reports which one
+you got. This replaced `better-sqlite3`, which required a C++ compiler on any
+Node version it hadn’t shipped prebuilt binaries for.
 
-### Optional: enable the generative layer
+### Optional — enable the generative layer
 
 ```bash
 cp .env.example .env.local
 # add ONE line:
-GOOGLE_API_KEY=...        # free, no card: https://aistudio.google.com → "Get API key"
+GOOGLE_API_KEY=...     # free, no card: https://aistudio.google.com → "Get API key"
 ```
 
 The sidebar badge flips from `Deterministic` to the detected provider, and
-**/ai** will run a live round-trip test. Anthropic, OpenAI and local Ollama are
+**`/ai`** runs a live round-trip test. Anthropic, OpenAI and local Ollama are
 also supported via a single env var.
 
 > The adapter **auto-discovers the model** from the provider’s live model list,
@@ -276,15 +350,15 @@ also supported via a single env var.
 > (`gemini-2.5-flash` now 404s for new keys). It disables the thinking budget,
 > retries transient 429/503s, and fails over to the next preferred model.
 
-### Deploying
+### Deploy
 
 ```bash
 docker build -t margdarshak . && docker run -p 3000:3000 -v md-data:/data margdarshak
 ```
 Or push to GitHub and point **Render → New → Blueprint** at the repo
-(`render.yaml` is included, with a persistent disk).
+(`render.yaml` included, with a persistent disk).
 
-### Renaming
+### Rename the product
 
 ```bash
 node scripts/rename.mjs <NewName>
@@ -295,9 +369,9 @@ node scripts/rename.mjs <NewName>
 ## 🧪 Verifying it works
 
 ```bash
-npm run typecheck   # TypeScript strict, zero errors
-npm run build       # production build
-curl localhost:3000/api/counts   # knowledge-base integrity audit
+npm run typecheck                 # TypeScript strict, zero errors
+npm run build                     # production build
+curl localhost:3000/api/counts    # knowledge-base integrity audit
 ```
 
 The **demo seed is not fake data**: `/api/demo` feeds a realistic resume through
@@ -305,37 +379,37 @@ the *real* extraction pipeline and simulates the adaptive assessment against the
 *real* IRT model using fixed latent abilities and a seeded PRNG. Everything the
 demo shows comes out of the same code path a live user hits.
 
-Every page is verified in a real headless browser — all pages render with an
-AI-synthesised role present, zero JS errors, zero horizontal overflow at 390px.
+Every page is verified in a real headless browser: all pages render with an
+AI-synthesised role present, **zero JS errors**, **zero horizontal overflow at 390px**.
 
 ---
 
 ## 🔌 AI tools, APIs and services used
 
-_Declared in full, as the submission guidelines require. Also rendered live at **/ai**._
+_Declared in full, as the submission guidelines require. Also rendered live at **`/ai`**._
 
 | Service | Used for | Required? |
-|---|---|---|
-| **Google Gemini API** (`gemini-3.5-flash`, auto-resolved) | Role synthesis, interview questions, answer grading, resume rewriting, mentor prose | **Optional** |
+|---|---|:--:|
+| **Google Gemini API** (`gemini-3.5-flash`, auto-resolved) | Role synthesis, interview questions, answer grading, resume rewriting, mentor prose | Optional |
 | Anthropic / OpenAI / Ollama | Same, as alternative providers | Optional |
-| **GitHub REST API** | Public repo metadata → skill evidence | Optional, unauthenticated |
+| **GitHub REST API** | Public repo metadata → skill evidence | Optional |
 | **unpdf** (pdf.js) | Resume PDF text extraction, server-side | Bundled |
-| **Node built-in SQLite** (`node:sqlite`) | Anonymous session storage | Built into Node — no addon, no compiler |
-| Next.js, React, Tailwind v4, Recharts, lucide-react, marked | Application framework and UI | Bundled |
+| **Node built-in SQLite** | Anonymous session storage | Built in |
+| Next.js · React · Tailwind v4 · Recharts · lucide-react · marked | Framework and UI | Bundled |
 
 No training data is collected. No profile is shared with any third party beyond
-the single model call a generative feature requires. Remove the key and no
-external AI service is contacted at all.
+the single model call a generative feature requires. Remove the key and **no
+external AI service is contacted at all**.
 
 ---
 
 ## 🎯 Mapping to the evaluation criteria
 
 | Criterion | Weight | Where to look |
-|---|---|---|
+|---|:--:|---|
 | **Problem Understanding & Relevance** | 15% | All 8 deliverables implemented. The brief’s three examples are runnable presets shown beside their expected output — and they drove four real engine fixes. Navigation mirrors the brief’s own three questions |
 | **Product Functionality & Implementation** | 25% | Eleven working surfaces, raw resume text → exportable week-by-week plan. Strict TypeScript, clean production build, integrity-audited data |
-| **AI Integration & Effectiveness** | 20% | 16 mapped touchpoints — 11 deterministic, 4 generative, 1 hybrid — each justified on **/ai** with its technique and labelled fallback, plus a live provider probe |
+| **AI Integration & Effectiveness** | 20% | 16 mapped touchpoints — 11 deterministic, 4 generative, 1 hybrid — each justified on `/ai` with technique and labelled fallback, plus a live provider probe |
 | **UI/UX** | 15% | One-click demo, journey-grouped navigation, Fit × Readiness map, live recomputation on every slider, keyboard-driven assessment, explainability surfaced rather than hidden, responsive to 390px |
 | **Innovation & Originality** | 10% | Open-world role synthesis · two-axis career map · adaptive forced-choice discovery · resume claim-risk cross-check · return-on-hours ranking · set-cover project selection · visible plan diffing · a JD analyser that tells you *not* to apply |
 | **Working Demonstration** | 15% | Video linked at the top; `DEMO_SCRIPT.md` is the shot-by-shot script |
@@ -344,23 +418,24 @@ external AI service is contacted at all.
 
 ## ⚠️ Limitations, stated up front
 
-* **Salary and demand figures are a seeded 2025-26 India reference dataset**, not
-  a live market feed. Labelled as such everywhere they appear.
-* **The item bank covers 76 of the 145 skills.** The rest can be extracted and
-  planned for, just not quiz-verified.
-* **Resume parsing is heuristic.** Strong on conventional Indian student
-  resumes; will miss things in heavily designed two-column PDFs.
-* **Synthesised roles are model output.** Validated against our taxonomy and
-  clamped, but their salary and demand figures are a model’s estimate, and the
-  UI says so.
-* **Discovery infers preference, not aptitude.** Ten forced choices can narrow a
-  field; they cannot decide a career. The UI reports its own confidence.
-* **Anonymous sessions.** A cookie identifies you; clearing it starts you fresh.
+- **Salary and demand figures are a seeded 2025-26 India reference dataset**, not a live market feed. Labelled as such everywhere they appear.
+- **The item bank covers 76 of the 145 skills.** The rest can be extracted and planned for, just not quiz-verified.
+- **Resume parsing is heuristic.** Strong on conventional Indian student resumes; will miss things in heavily designed two-column PDFs.
+- **Synthesised roles are model output.** Validated against our taxonomy and clamped, but their salary and demand figures are a model’s estimate, and the UI says so.
+- **Discovery infers preference, not aptitude.** Ten forced choices can narrow a field; they cannot decide a career. The UI reports its own confidence.
+- **Anonymous sessions.** A cookie identifies you; clearing it starts you fresh.
 
 ---
 
 <div align="center">
 
-**MargDarshak AI** — because “study harder” was never the advice anyone needed.
+### **MargDarshak AI**
+
+*because “study harder” was never the advice anyone needed.*
+
+<br/>
+
+![Made in India](https://img.shields.io/badge/Made%20in-India-FF9933?style=flat-square)
+![MIT](https://img.shields.io/badge/License-MIT-22d3ee?style=flat-square)
 
 </div>
