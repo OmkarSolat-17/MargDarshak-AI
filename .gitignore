@@ -4,7 +4,10 @@ out
 build
 dist
 
-data/
+# Root data dir only. An unanchored "data/" matches at any depth, which
+# silently excluded src/lib/data/ — the entire knowledge base — from every
+# commit. The repo built locally and failed on a clean clone.
+/data/
 *.db
 *.db-wal
 *.db-shm
