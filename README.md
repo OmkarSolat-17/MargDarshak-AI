@@ -33,19 +33,20 @@
 
 ---
 
-## 🎥 Working demonstration video
+## 🎥 Try it / watch it
 
-> ### ▶️ **https://drive.google.com/file/d/12p-Q0qFchdQ_Tht5-ngOaQMt1RwsXgLv/view?usp=sharing**
->
-> _Screen recording of the live, working project._
+<div align="center">
 
-<!--
-  SUBMISSION REQUIREMENT — replace the line above before submitting.
-  The brief asks specifically for a Google Drive link in the README.
-  Set the Drive file to "Anyone with the link can view".
--->
+|                   |                                                                                                                                 |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| ▶️ **Demo video** | **[Watch the walkthrough on Google Drive](https://drive.google.com/file/d/12p-Q0qFchdQ_Tht5-ngOaQMt1RwsXgLv/view?usp=sharing)** |
+| 🌐 **Live app**   | **[marg-darshak-ai.vercel.app](https://marg-darshak-ai.vercel.app/)**                                                           |
+| 🧪 **No signup**  | Open the live app and press **Load demo student** — a full profile in one click                                                 |
 
-**🌐 Live deployment:** `https://marg-darshak-ai.vercel.app/`
+</div>
+
+> Screen recording of the live, working project. Both links are open to anyone —
+> no Google sign-in, no account, no API key needed to explore the deployment.
 
 ---
 
@@ -319,7 +320,7 @@ stages** — Explorer → Foundation → Internship-Ready → Entry-Ready → Co
 ## 🚀 Getting started
 
 ```bash
-git clone https://github.com/<your-username>/margdarshak.git
+# clone this repository, then:
 cd margdarshak
 npm install
 npm run dev
