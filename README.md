@@ -6,7 +6,7 @@
 
 **Submission for the UnsaidTalks “Build Your Career AI” Hackathon — 29 Nov 2026**
 
-`Next.js 15` · `React 19` · `TypeScript (strict)` · `Google Gemini` · `SQLite` · `Works with zero API keys`
+`Next.js 15` · `React 19` · `TypeScript (strict)` · `Google Gemini` · `Zero native dependencies` · `Works with zero API keys`
 
 </div>
 
@@ -220,7 +220,7 @@ Competitive — so a 12-week plan reports what it actually achieves.
 │                               │                                        │
 │          llm.ts ──────────────┴──▶ Gemini / Anthropic / OpenAI /       │
 │                                    Ollama   (optional)                 │
-│  Storage: SQLite — anonymous cookie session, migrated on first run     │
+│  Storage: node:sqlite, or a JSON file on older Node. No native addon.  │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -249,7 +249,15 @@ npm run dev
 
 Open **http://localhost:3000** → click **“Load demo student”** in the sidebar.
 
-No `.env`, no database setup, no signup. Everything works.
+No `.env`, no database setup, no signup, **and no build toolchain** — there are
+no native addons in the dependency tree, so `npm install` is pure JavaScript on
+every platform and every Node version from 18 up.
+
+> Storage uses Node's built-in `node:sqlite` where available (Node 22.5+) and
+> transparently falls back to a JSON file store otherwise. `/ai` reports which
+> one you got. This replaced `better-sqlite3`, which required a C++ compiler on
+> any Node version it hadn't shipped prebuilt binaries for — an install wall
+> for a feature nobody is grading.
 
 ### Turning the generative layer on (optional)
 
@@ -305,7 +313,7 @@ _Declared in full, as the submission guidelines require. Also rendered live at *
 | Anthropic / OpenAI / Ollama | Same, as alternative providers | Optional |
 | **GitHub REST API** | Public repo metadata → skill evidence | Optional, unauthenticated |
 | **unpdf** (pdf.js) | Resume PDF text extraction, server-side | Bundled |
-| **better-sqlite3** | Anonymous session storage, local file | Bundled |
+| **Node built-in SQLite** (`node:sqlite`) | Anonymous session storage | Built into Node — no addon, no compiler. Falls back to a JSON file store on older Node |
 | Next.js, React, Tailwind v4, Recharts, lucide-react, marked | Application framework and UI | Bundled |
 
 No training data is collected. No profile is shared with any third party beyond

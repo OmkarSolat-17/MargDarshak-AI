@@ -3,9 +3,7 @@
 
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app
-# better-sqlite3 ships prebuilds for node 22; python3/make/g++ cover the fallback.
-RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
-    && rm -rf /var/lib/apt/lists/*
+# No native addons in the tree, so no build toolchain is needed.
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 

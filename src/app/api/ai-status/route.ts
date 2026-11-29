@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { withSession } from "@/lib/session";
 import { activeModel, callLlm, detectProvider, lastLlmError, llmAvailable } from "@/lib/ai/llm";
+import { storageBackend } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -31,6 +32,7 @@ export async function GET(req: NextRequest) {
       provider: llmAvailable() ? provider : "none",
       model,
       lastError: lastLlmError(),
+      storage: storageBackend(),
       ping,
     };
   });

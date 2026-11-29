@@ -21,6 +21,7 @@ interface Status {
   configured: boolean;
   provider: string;
   model: string;
+  storage: string;
   lastError: string | null;
   ping: { ok: boolean; ms: number; reply: string } | null;
 }
@@ -208,6 +209,7 @@ export default function AiPage() {
                 {status?.configured ? status.provider : "deterministic only"}
               </Badge>
               {status?.model && <Badge tone="aqua">{status.model}</Badge>}
+              {status?.storage && <Badge tone="neutral">storage: {status.storage}</Badge>}
             </div>
             <p className="mt-1 text-[12.5px] leading-relaxed text-mist-400">
               {status?.configured
@@ -334,7 +336,7 @@ export default function AiPage() {
             ],
             ["GitHub REST API", "Public repository metadata for skill evidence", "Unauthenticated, 60 req/hr. No token required."],
             ["unpdf (pdf.js)", "Resume PDF text extraction, server-side", "Runs locally. No document leaves the server."],
-            ["SQLite (better-sqlite3)", "Anonymous session storage", "Local file. No account, no third-party database."],
+            ["Node built-in SQLite", "Anonymous session storage", "Zero dependencies and no compiler. Falls back to a JSON file store on older Node."],
           ].map(([name, use, note]) => (
             <div key={name} className="rounded-xl border border-ink-600 bg-ink-850 p-3.5">
               <div className="text-[13px] font-semibold text-white">{name}</div>
