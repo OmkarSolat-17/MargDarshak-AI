@@ -5,7 +5,7 @@ import { getProfile, saveProfile, saveAssessment, getProgress, saveProgress } fr
 import { applyAssessment, emptyProfile } from "@/lib/profile";
 import { abilitiesFrom, selectNext, type AdaptiveState } from "@/lib/ai/irt";
 import { computeReadiness } from "@/lib/ai/readiness";
-import { ROLE_BY_ID } from "@/lib/data/roles";
+import { resolveRole } from "@/lib/roleRegistry";
 import { TESTABLE_SKILLS, QUESTIONS_BY_SKILL } from "@/lib/data/questions";
 import { SKILL_BY_ID } from "@/lib/data/skills";
 import { rankRoles } from "@/lib/ai/match";
@@ -32,8 +32,8 @@ function pickSkills(profile: Profile, limit = 8): string[] {
   const testable = new Set(TESTABLE_SKILLS);
   const picked: string[] = [];
 
-  const target = profile.targetRoleId ? ROLE_BY_ID.get(profile.targetRoleId) : undefined;
-  const candidateRole = target ?? ROLE_BY_ID.get(rankRoles(profile, 1)[0]?.roleId ?? "");
+  const target = profile.targetRoleId ? resolveRole(profile, profile.targetRoleId) : undefined;
+  const candidateRole = target ?? resolveRole(profile, rankRoles(profile, 1)[0]?.roleId ?? "");
 
   if (candidateRole) {
     for (const req of [...candidateRole.skills].sort((a, b) => b.weight - a.weight)) {

@@ -11,7 +11,8 @@
  * generic — every answer cites the student's actual numbers.
  */
 
-import { ROLE_BY_ID, SALARY_NOTE } from "../data/roles";
+import { SALARY_NOTE } from "../data/roles";
+import { resolveRole } from "../roleRegistry";
 import { SKILL_BY_ID } from "../data/skills";
 import { PROJECT_BY_ID, PROJECTS } from "../data/projects";
 import { resourcesForSkill } from "../data/resources";
@@ -44,7 +45,7 @@ export function buildGrounding(ctx: MentorContext): { text: string; citations: s
   const readiness = computeReadiness(profile, progress);
   const matches = rankRoles(profile, 5);
   const targetId = profile.targetRoleId ?? matches[0]?.roleId;
-  const role = targetId ? ROLE_BY_ID.get(targetId) : undefined;
+  const role = targetId ? resolveRole(profile, targetId) : undefined;
   const gap = targetId ? analyseGap(profile, targetId) : null;
   const roadmap = targetId ? generateRoadmap(profile, targetId) : null;
 
@@ -83,12 +84,12 @@ export function buildGrounding(ctx: MentorContext): { text: string; citations: s
   lines.push("");
   lines.push("=== TOP ROLE MATCHES ===");
   for (const m of matches) {
-    const r = ROLE_BY_ID.get(m.roleId);
+    const r = resolveRole(profile, m.roleId);
     lines.push(
       `- ${r?.title}: ${m.score}% match, coverage ${m.coverage}%, ~${m.hoursToReady}h (${m.weeksToReady} weeks) to ready. Entry pay ${r?.salary.entry[0]}-${r?.salary.entry[1]} LPA. Demand index ${r?.demandIndex}/100.`,
     );
   }
-  if (matches[0]) citations.push(`Top match: ${ROLE_BY_ID.get(matches[0].roleId)?.title} ${matches[0].score}%`);
+  if (matches[0]) citations.push(`Top match: ${resolveRole(profile, matches[0].roleId)?.title} ${matches[0].score}%`);
 
   if (role && gap) {
     lines.push("");
@@ -291,7 +292,7 @@ function answerFromEngine(question: string, ctx: MentorContext, intent: string):
   const readiness = computeReadiness(profile, progress);
   const matches = rankRoles(profile, 5);
   const targetId = profile.targetRoleId ?? matches[0]?.roleId;
-  const role = targetId ? ROLE_BY_ID.get(targetId) : undefined;
+  const role = targetId ? resolveRole(profile, targetId) : undefined;
   const gap = targetId ? analyseGap(profile, targetId) : null;
   const first = profile.name?.split(" ")[0] || "";
 
@@ -350,7 +351,7 @@ function answerFromEngine(question: string, ctx: MentorContext, intent: string):
     case "role_fit": {
       const hinted = nearestRoles(question, 1, 0.2)[0];
       const focus = hinted ? matches.find((m) => m.roleId === hinted.roleId) ?? matches[0] : matches[0];
-      const fRole = ROLE_BY_ID.get(focus.roleId);
+      const fRole = resolveRole(profile, focus.roleId);
       return [
         `**${fRole?.title} — ${focus.score}% match** (skill fit ${focus.components[0].score}, interest fit ${focus.components[1].score}, market reality ${focus.components[2].score}).`,
         focus.rationale,
@@ -363,7 +364,7 @@ function answerFromEngine(question: string, ctx: MentorContext, intent: string):
         `Your other live options: ${matches
           .filter((m) => m.roleId !== focus.roleId)
           .slice(0, 3)
-          .map((m) => `${ROLE_BY_ID.get(m.roleId)?.title} (${m.score}%)`)
+          .map((m) => `${resolveRole(profile, m.roleId)?.title} (${m.score}%)`)
           .join(", ")}.`,
       ]
         .filter(Boolean)
@@ -372,7 +373,7 @@ function answerFromEngine(question: string, ctx: MentorContext, intent: string):
 
     case "timeline": {
       const m = matches.find((x) => x.roleId === targetId) ?? matches[0];
-      const r = ROLE_BY_ID.get(m.roleId);
+      const r = resolveRole(profile, m.roleId);
       const atDouble = Math.ceil(m.hoursToReady / Math.max(4, profile.hoursPerWeek * 1.6));
       return [
         `At **${profile.hoursPerWeek} h/week**, ${r?.title} is about **${m.weeksToReady} weeks** (~${m.hoursToReady} focused hours) away. That's the engine's estimate from your current levels, not a motivational number.`,
@@ -439,7 +440,7 @@ function answerFromEngine(question: string, ctx: MentorContext, intent: string):
 
     case "salary": {
       const m = matches.find((x) => x.roleId === targetId) ?? matches[0];
-      const r = ROLE_BY_ID.get(m.roleId)!;
+      const r = resolveRole(profile, m.roleId)!;
       return [
         `**${r.title}** entry band: **₹${r.salary.entry[0]}–${r.salary.entry[1]} LPA**, mid ₹${r.salary.mid[0]}–${r.salary.mid[1]} LPA, senior ₹${r.salary.senior[0]}–${r.salary.senior[1]} LPA.`,
         `Demand index ${r.demandIndex}/100, openings growing ~${r.growth}% YoY, remote-friendliness ${r.remoteFriendly}/100. Typical employers: ${r.hiresFrom.join(", ")}.`,
@@ -494,7 +495,7 @@ function answerFromEngine(question: string, ctx: MentorContext, intent: string):
           `Nearest alternatives to your current target, by shared skill DNA:`,
           adj
             .map((a) => {
-              const r = ROLE_BY_ID.get(a.roleId)!;
+              const r = resolveRole(profile, a.roleId)!;
               const mm = matches.find((x) => x.roleId === a.roleId);
               return `- **${r.title}** — ${a.overlap}% skill overlap, ${mm ? `${mm.score}% match, ~${mm.weeksToReady} weeks` : "run a match to see fit"}. Entry ₹${r.salary.entry[0]}–${r.salary.entry[1]} LPA.`;
             })
@@ -504,7 +505,7 @@ function answerFromEngine(question: string, ctx: MentorContext, intent: string):
       }
       const a = analyseGap(profile, targetId);
       const b = analyseGap(profile, other.roleId);
-      const roleB = ROLE_BY_ID.get(other.roleId)!;
+      const roleB = resolveRole(profile, other.roleId)!;
       return [
         `**${role?.title}: ${a.totalHours}h to ready. ${roleB.title}: ${b.totalHours}h.**`,
         a.totalHours <= b.totalHours
@@ -520,7 +521,7 @@ function answerFromEngine(question: string, ctx: MentorContext, intent: string):
 
     default:
       return [
-        `I work from your actual profile, so let me anchor on it: readiness **${readiness.score}/100**, top match **${ROLE_BY_ID.get(matches[0].roleId)?.title} (${matches[0].score}%)**, ~${matches[0].weeksToReady} weeks out.`,
+        `I work from your actual profile, so let me anchor on it: readiness **${readiness.score}/100**, top match **${resolveRole(profile, matches[0].roleId)?.title} (${matches[0].score}%)**, ~${matches[0].weeksToReady} weeks out.`,
         `Ask me things like "what should I do this week", "what's blocking me", "which project should I build", "how long until I'm interview ready", or "should I switch to data analytics".`,
       ].join("\n\n");
   }

@@ -20,7 +20,7 @@
  * only rewrites the narrative prose — it never invents the plan.
  */
 
-import { ROLE_BY_ID } from "../data/roles";
+import { resolveRole } from "../roleRegistry";
 import { SKILL_BY_ID, skillDepth, type Skill } from "../data/skills";
 import { PROJECTS, type ProjectIdea } from "../data/projects";
 import { resourcesForSkill } from "../data/resources";
@@ -181,7 +181,7 @@ function phaseTaskLabel(skill: Skill, kind: WeekPlan["tasks"][number]["kind"]): 
 }
 
 export function generateRoadmap(profile: Profile, roleId: string): Roadmap {
-  const role = ROLE_BY_ID.get(roleId);
+  const role = resolveRole(profile, roleId);
   const analysis = analyseGap(profile, roleId);
   const hoursPerWeek = Math.max(2, profile.hoursPerWeek);
 

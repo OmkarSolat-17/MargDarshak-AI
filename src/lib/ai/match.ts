@@ -24,6 +24,7 @@
  */
 
 import { ROLES, type Role } from "../data/roles";
+import { allRolesFor } from "../roleRegistry";
 import { SKILL_BY_ID } from "../data/skills";
 import { stageFor, type Stage } from "./stages";
 import type { Profile, RoleMatch, MatchDriver, SkillState } from "../types";
@@ -314,8 +315,9 @@ export function quadrantFor(fit: number, readiness: number): Quadrant {
   return "not-for-you";
 }
 
-export function rankRoles(profile: Profile, limit = ROLES.length): RoleMatch[] {
-  return ROLES.map((r) => matchRole(profile, r))
+export function rankRoles(profile: Profile, limit = ROLES.length + 8): RoleMatch[] {
+  return allRolesFor(profile)
+    .map((r) => matchRole(profile, r))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 }

@@ -29,7 +29,7 @@
  *      plan — they matter — without dominating a technical gap list.
  */
 
-import { ROLE_BY_ID } from "../data/roles";
+import { resolveRole } from "../roleRegistry";
 import { CATEGORY_META, SKILL_BY_ID, prereqClosure, type Skill } from "../data/skills";
 import { projectStages, stageFor, type StageProjection } from "./stages";
 import type { GapTier, Profile, SkillGap } from "../types";
@@ -85,7 +85,7 @@ export interface GapAnalysis {
 }
 
 export function analyseGap(profile: Profile, roleId: string): GapAnalysis {
-  const role = ROLE_BY_ID.get(roleId);
+  const role = resolveRole(profile, roleId);
   if (!role) {
     return {
       roleId,

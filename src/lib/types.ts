@@ -37,6 +37,8 @@ export interface Profile {
   resumeText?: string;
   githubUsername?: string;
   skills: Record<string, SkillState>;
+  /** AI-synthesised roles this student created for careers outside our taxonomy. */
+  customRoles?: import("./data/roles").Role[];
   createdAt: number;
   updatedAt: number;
   onboarded: boolean;

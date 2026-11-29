@@ -4,7 +4,7 @@ import { resolveSession, COOKIE } from "@/lib/session";
 import { getProfile } from "@/lib/db";
 import { emptyProfile } from "@/lib/profile";
 import { generateRoadmap, roadmapToMarkdown } from "@/lib/ai/planner";
-import { ROLE_BY_ID } from "@/lib/data/roles";
+import { resolveRole } from "@/lib/roleRegistry";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   const profile = getProfile(session.userId) ?? emptyProfile(session.userId);
   const roleId = req.nextUrl.searchParams.get("roleId") ?? profile.targetRoleId;
 
-  if (!roleId || !ROLE_BY_ID.has(roleId)) {
+  if (!roleId || !resolveRole(profile, roleId)) {
     return NextResponse.json({ error: "No target role set." }, { status: 400 });
   }
 

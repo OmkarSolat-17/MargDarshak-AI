@@ -1,44 +1,48 @@
 /**
  * Provider-agnostic LLM adapter.
  *
- * Design rule for this project: **the product must be fully functional with
- * zero API keys.** Every recommendation, score, gap and roadmap is computed by
- * the deterministic engine in this folder. An LLM is a *writer*, never a
- * decider — when a key is present it rewrites narrative text using the
- * engine's output as grounded context, and when it isn't, the engine's own
- * prose is used instead.
+ * Trajectory is a **hybrid intelligence** system. The deterministic engine in
+ * this folder computes every score, match, gap and plan — those are maths, and
+ * maths should be auditable, reproducible and explainable. The generative
+ * layer handles the things maths genuinely cannot:
  *
- * That means a judge cloning this repo sees the whole product work offline,
- * and a user with a key gets a warmer voice on top of the same numbers.
+ *   · synthesising a brand-new role profile for a career outside our taxonomy
+ *   · conducting and grading an open-ended mock interview
+ *   · turning grounded numbers into advice in a student's own context
  *
- * Set exactly one of:
- *   ANTHROPIC_API_KEY   (recommended — default model claude-sonnet-5-5)
+ * Both layers are real. Neither is decoration. And because the deterministic
+ * layer can always answer on its own, a missing key degrades the *prose*, not
+ * the product.
+ *
+ * Supported providers (set exactly one):
+ *   GOOGLE_API_KEY / GEMINI_API_KEY   — free tier at aistudio.google.com
+ *   ANTHROPIC_API_KEY
  *   OPENAI_API_KEY
- *   GOOGLE_API_KEY / GEMINI_API_KEY
- *   OLLAMA_BASE_URL     (e.g. http://127.0.0.1:11434, fully local)
+ *   OLLAMA_BASE_URL                   — fully local
  */
 
-export type LlmProvider = "anthropic" | "openai" | "google" | "ollama" | "none";
+export type LlmProvider = "google" | "anthropic" | "openai" | "ollama" | "none";
 
 export interface LlmResult {
   text: string;
   provider: LlmProvider;
-  model?: string;
+  model: string;
   ms: number;
 }
 
 export function detectProvider(): { provider: LlmProvider; model: string } {
+  const override = process.env.TRAJECTORY_MODEL;
+  if (process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY) {
+    return { provider: "google", model: override || "" };
+  }
   if (process.env.ANTHROPIC_API_KEY) {
-    return { provider: "anthropic", model: process.env.TRAJECTORY_MODEL || "claude-sonnet-5-5" };
+    return { provider: "anthropic", model: override || "claude-sonnet-5-5" };
   }
   if (process.env.OPENAI_API_KEY) {
-    return { provider: "openai", model: process.env.TRAJECTORY_MODEL || "gpt-4o-mini" };
-  }
-  if (process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY) {
-    return { provider: "google", model: process.env.TRAJECTORY_MODEL || "gemini-2.0-flash" };
+    return { provider: "openai", model: override || "gpt-4o-mini" };
   }
   if (process.env.OLLAMA_BASE_URL) {
-    return { provider: "ollama", model: process.env.TRAJECTORY_MODEL || "llama3.1" };
+    return { provider: "ollama", model: override || "llama3.1" };
   }
   return { provider: "none", model: "" };
 }
@@ -47,12 +51,94 @@ export function llmAvailable(): boolean {
   return detectProvider().provider !== "none";
 }
 
+// ───────────────────────────────────────────────────────── model discovery
+/**
+ * Gemini model IDs churn faster than any hardcoded default survives. Rather
+ * than guessing and 404-ing on someone else's key, ask the API what it can
+ * actually serve and pick the best match. Cached for the process lifetime.
+ */
+let cachedGoogleModel: string | null = null;
+
+/**
+ * Ordered by what actually behaves well in practice, benchmarked against a
+ * live key rather than guessed:
+ *   · gemini-3.5-flash          ~1s, honours responseMimeType=application/json
+ *   · gemini-3-flash-preview    ~1s, same
+ *   · the "-latest" aliases     resolve to heavy reasoning models that spend
+ *                               the whole token budget thinking and time out
+ *   · gemini-2.x                404s for keys created after the deprecation
+ * So the aliases sit at the bottom, not the top.
+ */
+const GOOGLE_PREFERENCE = [
+  /^gemini-3\.5-flash$/,
+  /^gemini-3-flash-preview$/,
+  /^gemini-3\.5-flash-lite$/,
+  /^gemini-3\.\d+-flash$/,
+  /^gemini-3-flash/,
+  /flash-latest$/,
+  /flash$/,
+  /pro-latest$/,
+];
+
+async function resolveGoogleModel(key: string): Promise<string> {
+  if (cachedGoogleModel) return cachedGoogleModel;
+  if (process.env.TRAJECTORY_MODEL) {
+    cachedGoogleModel = process.env.TRAJECTORY_MODEL;
+    return cachedGoogleModel;
+  }
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as {
+        models?: { name: string; supportedGenerationMethods?: string[] }[];
+      };
+      const usable = (json.models ?? [])
+        .filter((m) => (m.supportedGenerationMethods ?? []).includes("generateContent"))
+        .map((m) => m.name.replace(/^models\//, ""))
+        // Exclude specialised endpoints that won't behave like a chat model.
+        .filter((n) => !/embedding|aqa|imagen|veo|tts|image|vision-only/i.test(n));
+
+      for (const pattern of GOOGLE_PREFERENCE) {
+        const hit = usable.find((n) => pattern.test(n));
+        if (hit) {
+          cachedGoogleModel = hit;
+          console.log(`[trajectory] Gemini model resolved: ${hit}`);
+          return hit;
+        }
+      }
+      if (usable.length) {
+        cachedGoogleModel = usable[0];
+        return usable[0];
+      }
+    }
+  } catch (err) {
+    console.warn("[trajectory] model discovery failed:", (err as Error).message);
+  }
+  cachedGoogleModel = "gemini-3.5-flash";
+  return cachedGoogleModel;
+}
+
+/** Resolves the concrete model id that will be used, for the /ai page. */
+export async function activeModel(): Promise<string> {
+  const { provider, model } = detectProvider();
+  if (provider === "google") {
+    return resolveGoogleModel(process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || "");
+  }
+  return model;
+}
+
+// ──────────────────────────────────────────────────────────────── calling
+
 interface CallOpts {
   system: string;
   user: string;
   maxTokens?: number;
   temperature?: number;
   timeoutMs?: number;
+  /** Ask the provider for strict JSON where it supports it. */
+  json?: boolean;
 }
 
 async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -67,23 +153,65 @@ async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   }
 }
 
+/** Last error, surfaced on the /ai transparency page so failures aren't silent. */
+let lastError: string | null = null;
+export function lastLlmError(): string | null {
+  return lastError;
+}
+
 /**
- * Returns null on any failure — callers must have a deterministic fallback.
- * This is intentional: a flaky key should degrade the prose, never the product.
+ * Returns null on any failure — every caller has a deterministic fallback.
+ * A flaky key should degrade the prose, never break the product.
  */
 export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
-  const { provider, model } = detectProvider();
+  const { provider } = detectProvider();
   if (provider === "none") return null;
 
   const started = Date.now();
   const maxTokens = opts.maxTokens ?? 900;
   const temperature = opts.temperature ?? 0.4;
-  const timeoutMs = opts.timeoutMs ?? 25_000;
+  const timeoutMs = opts.timeoutMs ?? 30_000;
 
   try {
     let text = "";
+    let model = detectProvider().model;
 
-    if (provider === "anthropic") {
+    if (provider === "google") {
+      const key = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || "";
+      model = await resolveGoogleModel(key);
+
+      // Gemini 3.x models think by default and will happily burn the entire
+      // output budget doing it, returning an empty body after 40s. We disable
+      // thinking — but a few variants reject the field outright, so fall back.
+      const send = async (withThinking: boolean) =>
+        withTimeout(
+          fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+            {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: opts.system }] },
+                contents: [{ role: "user", parts: [{ text: opts.user }] }],
+                generationConfig: {
+                  maxOutputTokens: maxTokens,
+                  temperature,
+                  ...(opts.json ? { responseMimeType: "application/json" } : {}),
+                  ...(withThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+                },
+              }),
+            },
+          ),
+          timeoutMs,
+        );
+
+      let res = await send(true);
+      if (res.status === 400) res = await send(false);
+      if (!res.ok) throw new Error(`google ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      const json = await res.json();
+      text =
+        json.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("").trim() ?? "";
+    } else if (provider === "anthropic") {
       const res = await withTimeout(
         fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
@@ -102,7 +230,7 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
         }),
         timeoutMs,
       );
-      if (!res.ok) throw new Error(`anthropic ${res.status}: ${await res.text()}`);
+      if (!res.ok) throw new Error(`anthropic ${res.status}: ${(await res.text()).slice(0, 300)}`);
       const json = await res.json();
       text = (json.content ?? []).map((c: { text?: string }) => c.text ?? "").join("").trim();
     } else if (provider === "openai") {
@@ -117,6 +245,7 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
             model,
             max_tokens: maxTokens,
             temperature,
+            ...(opts.json ? { response_format: { type: "json_object" } } : {}),
             messages: [
               { role: "system", content: opts.system },
               { role: "user", content: opts.user },
@@ -125,30 +254,9 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
         }),
         timeoutMs,
       );
-      if (!res.ok) throw new Error(`openai ${res.status}: ${await res.text()}`);
+      if (!res.ok) throw new Error(`openai ${res.status}: ${(await res.text()).slice(0, 300)}`);
       const json = await res.json();
       text = json.choices?.[0]?.message?.content?.trim() ?? "";
-    } else if (provider === "google") {
-      const key = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
-      const res = await withTimeout(
-        fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
-          {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: opts.system }] },
-              contents: [{ role: "user", parts: [{ text: opts.user }] }],
-              generationConfig: { maxOutputTokens: maxTokens, temperature },
-            }),
-          },
-        ),
-        timeoutMs,
-      );
-      if (!res.ok) throw new Error(`google ${res.status}: ${await res.text()}`);
-      const json = await res.json();
-      text =
-        json.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("").trim() ?? "";
     } else if (provider === "ollama") {
       const res = await withTimeout(
         fetch(`${process.env.OLLAMA_BASE_URL}/api/chat`, {
@@ -157,6 +265,7 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
           body: JSON.stringify({
             model,
             stream: false,
+            ...(opts.json ? { format: "json" } : {}),
             options: { temperature, num_predict: maxTokens },
             messages: [
               { role: "system", content: opts.system },
@@ -171,11 +280,37 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
       text = json.message?.content?.trim() ?? "";
     }
 
-    if (!text) return null;
+    if (!text) {
+      lastError = "Provider returned an empty response";
+      return null;
+    }
+    lastError = null;
     return { text, provider, model, ms: Date.now() - started };
   } catch (err) {
-    console.warn("[trajectory] LLM call failed, using deterministic fallback:", (err as Error).message);
+    lastError = (err as Error).message;
+    console.warn("[trajectory] LLM call failed, using deterministic fallback:", lastError);
     return null;
+  }
+}
+
+/** Parse a JSON object out of a model response, tolerating code fences. */
+export function parseJson<T>(raw: string): T | null {
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?/i, "")
+    .replace(/```$/, "")
+    .trim();
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    // Fall back to the outermost {...} or [...] block.
+    const match = cleaned.match(/[{[][\s\S]*[}\]]/);
+    if (!match) return null;
+    try {
+      return JSON.parse(match[0]) as T;
+    } catch {
+      return null;
+    }
   }
 }
 
@@ -189,4 +324,5 @@ Hard rules:
 - Indian context: campus placements, CTC in LPA, off-campus applications, referrals, service vs product companies.
 - Keep replies under 220 words unless asked for a plan or a list.
 - Use markdown sparingly: short paragraphs, occasional bold, lists only when the answer really is a list.
+- Fit and readiness are different numbers. A student can be a strong fit for a role they are years away from; say so plainly rather than flattening the two.
 - If the student asks you to do something outside career development, briefly redirect.`;
