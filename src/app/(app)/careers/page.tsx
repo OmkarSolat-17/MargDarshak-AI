@@ -130,6 +130,22 @@ export default function CareersPage() {
       {view === "map" && (
         <>
           <Card className="p-5">
+            {best && (
+              <p className="mb-3 text-[13.5px] leading-relaxed text-mist-200">
+                <strong className="text-white">
+                  {resolveRole(state.profile, best.roleId)?.title}
+                </strong>{" "}
+                is your strongest overall at {best.fit} fit / {best.readiness} readiness
+                {state.matches.filter((m) => m.quadrant === "pursue-now").length > 0 && (
+                  <>
+                    {" "}— and {state.matches.filter((m) => m.quadrant === "pursue-now").length} role
+                    {state.matches.filter((m) => m.quadrant === "pursue-now").length === 1 ? " sits" : "s sit"} in
+                    &ldquo;pursue now&rdquo;, meaning you&apos;re close enough to apply
+                  </>
+                )}
+                . The highlighted ring is your current target.
+              </p>
+            )}
             <QuadrantMap data={mapData} height={430} onSelect={(id) => router.push(`/careers/${id}`)} />
             <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {QUADRANT_ORDER.map((qd) => {

@@ -9,6 +9,7 @@ import {
   Clock,
   Flame,
   Lightbulb,
+  Loader2,
   PlayCircle,
   ShieldQuestion,
   TrendingUp,
@@ -63,8 +64,19 @@ export default function DashboardPage() {
   }, [state]);
 
   if (loading) {
+    // Bare grey rectangles made the first paint look broken rather than busy.
+    // Say what is being computed — it is also true.
     return (
       <div className="space-y-4">
+        <Card className="flex items-center gap-3 p-5">
+          <Loader2 className="h-4 w-4 animate-spin text-volt-300" />
+          <div>
+            <div className="text-[13.5px] font-semibold text-white">Recomputing your plan</div>
+            <div className="text-[12px] text-mist-500">
+              Scoring 25 roles, re-ranking your gaps and re-sequencing the roadmap.
+            </div>
+          </div>
+        </Card>
         <Skeleton className="h-44 w-full" />
         <div className="grid gap-4 lg:grid-cols-3">
           <Skeleton className="h-72" />
@@ -111,7 +123,7 @@ export default function DashboardPage() {
       <Card className="relative overflow-hidden p-6">
         <div className="absolute -right-20 -top-28 h-64 w-64 rounded-full bg-volt-500/10 blur-3xl" />
         <div className="relative grid gap-7 lg:grid-cols-[auto_1fr_auto] lg:items-center">
-          <div className="flex items-center gap-5">
+          <div className="order-2 flex items-center gap-5 lg:order-none">
             <Ring value={readiness.score} size={124} stroke={10} label={readiness.band} />
             <div className="hidden sm:block">
               <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mist-500">
@@ -124,7 +136,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid gap-x-7 gap-y-3 sm:grid-cols-2">
+          <div className="order-3 grid gap-x-7 gap-y-3 sm:grid-cols-2 lg:order-none">
             {readiness.components.map((c) => (
               <div key={c.key}>
                 <div className="mb-1 flex items-baseline justify-between gap-2">
@@ -142,12 +154,12 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          <div className="w-full max-w-xs rounded-xl border border-volt-500/25 bg-volt-500/[0.07] p-4 lg:w-64">
+          <div className="order-1 w-full rounded-xl border border-volt-500/25 bg-volt-500/[0.07] p-4 lg:order-none lg:w-64 lg:max-w-xs">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-volt-300">
               <Lightbulb className="h-3.5 w-3.5" /> Next best action
             </div>
             <p className="mt-2 text-[13px] leading-relaxed text-mist-200">{readiness.nextBestAction}</p>
-            <Link href="/roadmap" className="btn btn-primary mt-3 w-full !py-2 !text-[12px]">
+            <Link href="/roadmap" className="btn btn-primary mt-3 w-full !py-3 !text-[13px] lg:!py-2 lg:!text-[12px]">
               Open the plan <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

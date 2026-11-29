@@ -8,6 +8,7 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronDown,
+  Info,
   Clock,
   Download,
   ExternalLink,
@@ -42,6 +43,22 @@ export default function RoadmapPage() {
   const { state, loading, toggle, patchProfile, busy } = useApp();
   const [openPhase, setOpenPhase] = useState<number | null>(0);
   const [view, setView] = useState<"phases" | "weeks">("phases");
+
+  const thisWeek = useMemo(() => {
+    if (!state?.roadmap) return null;
+    const done = state.progress.completedTasks.length;
+    const idx = Math.min(state.roadmap.weeks.length - 1, Math.floor(done / 3));
+    return state.roadmap.weeks[idx] ?? state.roadmap.weeks[0];
+  }, [state]);
+
+  const nextTasks = useMemo(() => {
+    if (!state?.roadmap) return [];
+    const doneSet = new Set(state.progress.completedTasks);
+    return state.roadmap.weeks
+      .flatMap((w) => w.tasks)
+      .filter((t) => !doneSet.has(t.id))
+      .slice(0, 3);
+  }, [state]);
 
   const criticalPathNodes = useMemo(() => {
     if (!state?.roadmap) return [];
@@ -120,9 +137,18 @@ export default function RoadmapPage() {
             </div>
           </div>
 
-          <div className="mt-5 max-w-3xl">
-            <Markdownish text={roadmap.narrative} />
-          </div>
+          {/* The narrative is good, but four paragraphs before the first task
+              buried the thing a student came here to do. Collapsed by default. */}
+          <details className="group mt-5 max-w-3xl">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-ink-600 bg-ink-850 px-3 py-1.5 text-[12px] font-medium text-mist-300 transition-colors hover:border-volt-500/40 hover:text-white">
+              <Info className="h-3.5 w-3.5" />
+              Why this plan?
+              <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="mt-3">
+              <Markdownish text={roadmap.narrative} />
+            </div>
+          </details>
 
           {/* What this horizon actually buys — the headline a student can act on */}
           <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-aqua-500/25 bg-aqua-500/[0.06] p-4">
@@ -155,6 +181,43 @@ export default function RoadmapPage() {
           </div>
         </div>
       </Card>
+
+      {/* ------------------------------------------------- do this next */}
+      {nextTasks.length > 0 && (
+        <Card className="p-5">
+          <SectionTitle
+            eyebrow={`Week ${thisWeek?.week ?? 1} of ${roadmap.totalWeeks}`}
+            title="Do this next"
+            sub="The plan re-sequences itself every time you tick one of these off."
+          />
+          <div className="space-y-2">
+            {nextTasks.map((t, i) => (
+              <button
+                key={t.id}
+                onClick={() => void toggle({ taskId: t.id, done: true })}
+                className="flex w-full items-start gap-3 rounded-xl border border-ink-600 bg-ink-850 p-3.5 text-left transition-all hover:border-volt-500/50"
+              >
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-volt-500/40 bg-volt-500/10 font-mono text-[11px] font-bold text-volt-300">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13.5px] font-medium leading-snug text-mist-100">{t.label}</span>
+                  <span className="mt-1 inline-flex items-center gap-2">
+                    <Badge tone={t.kind === "build" ? "aqua" : t.kind === "prove" ? "good" : "neutral"}>
+                      {t.kind}
+                    </Badge>
+                    <span className="font-mono text-[10.5px] text-mist-500">
+                      <Clock className="mr-0.5 inline h-2.5 w-2.5" />
+                      {t.hours}h
+                    </span>
+                  </span>
+                </span>
+                <span className="shrink-0 self-center text-[11px] font-semibold text-mist-600">mark done</span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {/* ------------------------------------------------- tuning + path */}
       <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">

@@ -23,17 +23,54 @@ import { BrandMark } from "./BrandMark";
 import { useApp } from "./providers";
 import { Badge, cn, Ring } from "./ui";
 
-const NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "Where you stand" },
-  { href: "/assessment", label: "Assessment", icon: Target, hint: "Verify your level" },
-  { href: "/discover", label: "Discover", icon: Compass, hint: "Not sure yet? Start here" },
-  { href: "/careers", label: "Careers", icon: Map, hint: "What fits you" },
-  { href: "/roadmap", label: "Roadmap", icon: Route, hint: "What to do next" },
-  { href: "/resume", label: "Resume Lab", icon: FileText, hint: "Claimed vs proven" },
-  { href: "/jd-fit", label: "Job Fit", icon: ScanSearch, hint: "Should I apply?" },
-  { href: "/interview", label: "Mock Interview", icon: Mic, hint: "Rehearse and get graded" },
-  { href: "/mentor", label: "Mentor", icon: MessageSquareText, hint: "Ask anything" },
-  { href: "/ai", label: "AI Inside", icon: Cpu, hint: "What the AI actually does" },
+/**
+ * Navigation is grouped into the student's journey, not a flat tool list.
+ *
+ * A reviewer looking at the screenshots said it "looks like a collection of
+ * AI tools rather than a guided career journey" — fair, and the flat list of
+ * ten links was the cause. The groups deliberately mirror the three questions
+ * the problem statement itself poses: where do I stand, what do I need, what
+ * do I do next.
+ */
+const NAV_GROUPS: {
+  label: string;
+  step: string;
+  items: { href: string; label: string; icon: typeof LayoutDashboard; hint: string }[];
+}[] = [
+  {
+    step: "1",
+    label: "Where I stand",
+    items: [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "Your readiness, measured" },
+      { href: "/assessment", label: "Assessment", icon: Target, hint: "Verify it, don't claim it" },
+    ],
+  },
+  {
+    step: "2",
+    label: "Where I'm going",
+    items: [
+      { href: "/discover", label: "Discover", icon: Compass, hint: "Not sure yet? Start here" },
+      { href: "/careers", label: "Careers", icon: Map, hint: "Fit vs readiness, 25 roles" },
+    ],
+  },
+  {
+    step: "3",
+    label: "What I do next",
+    items: [
+      { href: "/roadmap", label: "Roadmap", icon: Route, hint: "Your week-by-week plan" },
+      { href: "/resume", label: "Resume Lab", icon: FileText, hint: "Claimed vs proven" },
+      { href: "/jd-fit", label: "Job Fit", icon: ScanSearch, hint: "Should I apply?" },
+      { href: "/interview", label: "Mock Interview", icon: Mic, hint: "Rehearse and get graded" },
+    ],
+  },
+  {
+    step: "",
+    label: "Anytime",
+    items: [
+      { href: "/mentor", label: "Mentor", icon: MessageSquareText, hint: "Ask about your plan" },
+      { href: "/ai", label: "AI Inside", icon: Cpu, hint: "What the AI actually does" },
+    ],
+  },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -70,8 +107,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </Link>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
-          {NAV.map((item) => {
+        <nav className="flex-1 overflow-y-auto p-3">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="mb-3 last:mb-0">
+              <div className="mb-1 flex items-center gap-1.5 px-3">
+                {group.step && (
+                  <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-ink-700 font-mono text-[8.5px] font-bold text-volt-300">
+                    {group.step}
+                  </span>
+                )}
+                <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-mist-600">
+                  {group.label}
+                </span>
+              </div>
+              <div className="space-y-0.5">
+          {group.items.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             const Icon = item.icon;
             return (
@@ -96,6 +146,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         <div className="space-y-2 border-t border-ink-700 p-3">
@@ -104,13 +157,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div className="min-w-0 flex-1">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-mist-500">Engine</div>
               <div className="truncate text-[11px] text-mist-300">
-                {state?.engine.llm ? `LLM: ${state.engine.provider}` : "Deterministic · no key needed"}
+                {!state ? "Checking…" : state.engine.llm ? `LLM: ${state.engine.provider}` : "Deterministic · no key needed"}
               </div>
             </div>
             <span
               className={cn(
                 "h-1.5 w-1.5 shrink-0 rounded-full",
-                state?.engine.llm ? "bg-emerald-400" : "bg-volt-400",
+                !state ? "bg-mist-600" : state.engine.llm ? "bg-emerald-400" : "bg-volt-400",
               )}
             />
           </div>

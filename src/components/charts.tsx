@@ -24,7 +24,7 @@ import {
   ZAxis,
 } from "recharts";
 
-const AXIS = { fill: "#6b7490", fontSize: 10 };
+const AXIS = { fill: "#8d96b0", fontSize: 11 };
 
 function TipBox({
   active,
@@ -251,7 +251,8 @@ export function QuadrantMap({
           width={40}
           label={{ value: "FIT  →  how right it is for you", angle: -90, position: "insideLeft", offset: 14, fill: "#6b7490", fontSize: 10 }}
         />
-        <ZAxis type="number" dataKey="z" range={[70, 260]} />
+        {/* Larger dots: at the old range the scatter read as noise. */}
+        <ZAxis type="number" dataKey="z" range={[150, 420]} />
         <ReferenceLine x={45} stroke="#343b52" strokeDasharray="4 4" />
         <ReferenceLine y={55} stroke="#343b52" strokeDasharray="4 4" />
         <Tooltip
@@ -283,9 +284,10 @@ export function QuadrantMap({
             <Cell
               key={d.roleId}
               fill={colour(d.quadrant, d.isTarget)}
-              fillOpacity={d.isTarget ? 1 : 0.82}
-              stroke={d.isTarget ? "#6366f1" : "transparent"}
-              strokeWidth={d.isTarget ? 3 : 0}
+              // Mute everything that isn't the target so the eye has a start.
+              fillOpacity={d.isTarget ? 1 : 0.45}
+              stroke={d.isTarget ? "#22d3ee" : "transparent"}
+              strokeWidth={d.isTarget ? 3.5 : 0}
             />
           ))}
         </Scatter>
