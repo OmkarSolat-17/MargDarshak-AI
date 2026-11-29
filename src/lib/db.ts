@@ -14,7 +14,17 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Profile, ProgressState, AssessmentResult } from "./types";
 
-const DATA_DIR = process.env.TRAJECTORY_DATA_DIR || path.join(process.cwd(), "data");
+/**
+ * Serverless platforms give you a read-only bundle with a writable /tmp, so
+ * fall back there rather than crashing on first write. Note that /tmp is
+ * per-instance and ephemeral — fine for a hosted demo, not for real users.
+ * For a persistent deployment, run `npm start` on a host with a disk, or point
+ * TRAJECTORY_DATA_DIR at a mounted volume.
+ */
+const SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DATA_DIR =
+  process.env.TRAJECTORY_DATA_DIR ||
+  (SERVERLESS ? "/tmp/trajectory-data" : path.join(process.cwd(), "data"));
 
 let _db: Database.Database | null = null;
 
