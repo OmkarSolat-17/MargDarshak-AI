@@ -119,6 +119,71 @@ export default function DashboardPage() {
     <div className="space-y-5">
       {state.diff && <PlanDiff diff={state.diff} />}
 
+      {/* --------------------------------------------------- journey strip */}
+      {target && targetMatch && gap && (
+        <Card className="relative overflow-hidden p-6">
+          <div className="absolute -right-24 -top-24 h-56 w-56 rounded-full bg-aqua-500/10 blur-3xl" />
+          <div className="relative flex flex-wrap items-start justify-between gap-5">
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-aqua-400">
+                Your career journey
+              </div>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">{target.title}</h2>
+              <p className="mt-1.5 text-[13px] text-mist-400">
+                {targetMatch.fit} fit · {targetMatch.readiness} readiness ·{" "}
+                {roadmap
+                  ? `${roadmap.horizon.weeks} weeks takes you to ${roadmap.horizon.stageAtEnd}`
+                  : `${targetMatch.weeksToReady} weeks to entry-ready`}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Link href="/roadmap" className="btn btn-primary">
+                Continue your plan <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/careers" className="btn btn-ghost">
+                Change target
+              </Link>
+            </div>
+          </div>
+
+          {/* the stage ladder — where you are on the way, not a repeat of the advice */}
+          <div className="relative mt-5 flex flex-wrap items-center gap-1.5">
+            {gap.stages.map((st, i) => {
+              const isNow = st.stage.id === gap.stageNow.id;
+              return (
+                <div key={st.stage.id} className="flex items-center gap-1.5">
+                  <div
+                    className={cn(
+                      "rounded-lg border px-2.5 py-1.5",
+                      isNow
+                        ? "border-volt-500/60 bg-volt-500/15"
+                        : st.reached
+                          ? "border-emerald-400/30 bg-emerald-400/[0.07]"
+                          : "border-ink-600 bg-ink-850",
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "text-[11.5px] font-semibold",
+                        isNow ? "text-white" : st.reached ? "text-emerald-300" : "text-mist-500",
+                      )}
+                    >
+                      {st.stage.label}
+                    </div>
+                    <div className="font-mono text-[9.5px] text-mist-600">
+                      {st.reached ? "reached" : st.weeks > 0 ? `${st.weeks}w away` : "—"}
+                    </div>
+                  </div>
+                  {i < gap.stages.length - 1 && (
+                    <span className="text-[11px] text-mist-700">→</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
       {/* ------------------------------------------------- readiness hero */}
       <Card className="relative overflow-hidden p-6">
         <div className="absolute -right-20 -top-28 h-64 w-64 rounded-full bg-volt-500/10 blur-3xl" />
