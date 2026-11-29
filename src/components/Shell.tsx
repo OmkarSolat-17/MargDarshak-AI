@@ -18,6 +18,7 @@ import {
   Route,
   X,
   Cpu,
+  FileText,
 } from "lucide-react";
 import { useApp } from "./providers";
 import { Badge, cn, Ring } from "./ui";
@@ -28,6 +29,7 @@ const NAV = [
   { href: "/discover", label: "Discover", icon: Compass, hint: "Not sure yet? Start here" },
   { href: "/careers", label: "Careers", icon: Map, hint: "What fits you" },
   { href: "/roadmap", label: "Roadmap", icon: Route, hint: "What to do next" },
+  { href: "/resume", label: "Resume Lab", icon: FileText, hint: "Claimed vs proven" },
   { href: "/jd-fit", label: "Job Fit", icon: ScanSearch, hint: "Should I apply?" },
   { href: "/interview", label: "Mock Interview", icon: Mic, hint: "Rehearse and get graded" },
   { href: "/mentor", label: "Mentor", icon: MessageSquareText, hint: "Ask anything" },

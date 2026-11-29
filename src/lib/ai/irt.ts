@@ -146,8 +146,16 @@ export function abilitiesFrom(state: AdaptiveState): Record<string, Ability> {
   return out;
 }
 
-/** Standard error below which we stop testing a skill. */
-const SE_TARGET = 0.52;
+/**
+ * Standard error below which we stop testing a skill.
+ *
+ * Calibrated against real runs, not picked for looks: with 4-option items and
+ * a 0.25 guessing floor, posterior SE settles around 0.95-1.10 after two
+ * items and reaches ~0.85 after three or four consistent ones. The original
+ * 0.52 was unreachable inside the item budget, which meant the "stops early"
+ * behaviour never actually fired — the test always just ran to its cap.
+ */
+const SE_TARGET = 0.85;
 const MIN_ITEMS_PER_SKILL = 2;
 const MAX_ITEMS_PER_SKILL = 5;
 

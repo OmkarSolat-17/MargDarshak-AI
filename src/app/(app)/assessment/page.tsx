@@ -239,15 +239,15 @@ export default function AssessmentPage() {
               <p className="mt-2 text-[14px] leading-relaxed text-mist-300">
                 Not a quiz. A measurement. Each question is chosen to maximise information about
                 your ability <em>at your current estimate</em>, using a two-parameter logistic IRT
-                model. Get one right and the next gets harder; get one wrong and it backs off.
+                model. Get one right and the next gets harder; get one wrong and it backs off — and the skills it's least certain about get more of your time.
               </p>
             </div>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {[
-              ["~12 min", "18 questions max, usually fewer"],
-              ["Stops early", "Per skill, once standard error < 0.52"],
+              ["~12 min", "Up to 18 questions"],
+              ["Uneven by design", "More items go to the skills it's least sure about"],
               ["Priors used", "Your resume seeds the starting estimate"],
             ].map(([a, b]) => (
               <div key={a} className="rounded-xl border border-ink-600 bg-ink-850 p-3.5">

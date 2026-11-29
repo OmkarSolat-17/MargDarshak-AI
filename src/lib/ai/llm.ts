@@ -80,12 +80,10 @@ const GOOGLE_PREFERENCE = [
   /pro-latest$/,
 ];
 
-async function resolveGoogleModel(key: string): Promise<string> {
-  if (cachedGoogleModel) return cachedGoogleModel;
-  if (process.env.TRAJECTORY_MODEL) {
-    cachedGoogleModel = process.env.TRAJECTORY_MODEL;
-    return cachedGoogleModel;
-  }
+let cachedModelList: string[] | null = null;
+
+async function listGoogleModels(key: string): Promise<string[]> {
+  if (cachedModelList) return cachedModelList;
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`, {
       signal: AbortSignal.timeout(10_000),
@@ -94,30 +92,51 @@ async function resolveGoogleModel(key: string): Promise<string> {
       const json = (await res.json()) as {
         models?: { name: string; supportedGenerationMethods?: string[] }[];
       };
-      const usable = (json.models ?? [])
+      cachedModelList = (json.models ?? [])
         .filter((m) => (m.supportedGenerationMethods ?? []).includes("generateContent"))
         .map((m) => m.name.replace(/^models\//, ""))
         // Exclude specialised endpoints that won't behave like a chat model.
         .filter((n) => !/embedding|aqa|imagen|veo|tts|image|vision-only/i.test(n));
-
-      for (const pattern of GOOGLE_PREFERENCE) {
-        const hit = usable.find((n) => pattern.test(n));
-        if (hit) {
-          cachedGoogleModel = hit;
-          console.log(`[trajectory] Gemini model resolved: ${hit}`);
-          return hit;
-        }
-      }
-      if (usable.length) {
-        cachedGoogleModel = usable[0];
-        return usable[0];
-      }
+      return cachedModelList;
     }
   } catch (err) {
     console.warn("[trajectory] model discovery failed:", (err as Error).message);
   }
-  cachedGoogleModel = "gemini-3.5-flash";
+  return [];
+}
+
+async function resolveGoogleModel(key: string): Promise<string> {
+  if (cachedGoogleModel) return cachedGoogleModel;
+  if (process.env.TRAJECTORY_MODEL) {
+    cachedGoogleModel = process.env.TRAJECTORY_MODEL;
+    return cachedGoogleModel;
+  }
+  const usable = await listGoogleModels(key);
+  for (const pattern of GOOGLE_PREFERENCE) {
+    const hit = usable.find((n) => pattern.test(n));
+    if (hit) {
+      cachedGoogleModel = hit;
+      console.log(`[trajectory] Gemini model resolved: ${hit}`);
+      return hit;
+    }
+  }
+  cachedGoogleModel = usable[0] ?? "gemini-3.5-flash";
   return cachedGoogleModel;
+}
+
+/** Status codes worth retrying rather than surrendering to. */
+const TRANSIENT = new Set([429, 500, 502, 503, 504]);
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Next-best model for this key, excluding one that's currently struggling. */
+async function nextGoogleModel(key: string, exclude: string): Promise<string | null> {
+  const usable = await listGoogleModels(key);
+  for (const pattern of GOOGLE_PREFERENCE) {
+    const hit = usable.find((n) => pattern.test(n) && n !== exclude);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 /** Resolves the concrete model id that will be used, for the /ai page. */
@@ -207,6 +226,26 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
 
       let res = await send(true);
       if (res.status === 400) res = await send(false);
+
+      // Free-tier Gemini returns 503 "high demand" and 429 intermittently.
+      // One of those landing mid-demo would be ugly, and they clear in a
+      // second or two — so retry briefly, then fail over to the next
+      // preferred model before giving up on the generative layer entirely.
+      let attempt = 0;
+      while (TRANSIENT.has(res.status) && attempt < 3) {
+        attempt++;
+        await sleep(400 * attempt);
+        if (attempt === 3) {
+          const alt = await nextGoogleModel(key, model);
+          if (alt && alt !== model) {
+            console.warn(`[trajectory] ${model} unavailable, failing over to ${alt}`);
+            model = alt;
+            cachedGoogleModel = alt;
+          }
+        }
+        res = await send(true);
+      }
+
       if (!res.ok) throw new Error(`google ${res.status}: ${(await res.text()).slice(0, 300)}`);
       const json = await res.json();
       text =
