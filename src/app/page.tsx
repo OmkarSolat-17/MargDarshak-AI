@@ -22,6 +22,7 @@ import { ROLES } from "@/lib/data/roles";
 import { QUESTIONS } from "@/lib/data/questions";
 import { PROJECTS } from "@/lib/data/projects";
 import { RESOURCES } from "@/lib/data/resources";
+import { TOUCHPOINT_COUNTS } from "@/lib/data/touchpoints";
 
 const QUESTIONS_ASKED = [
   {
@@ -128,7 +129,7 @@ export default function Landing() {
           <div className="mb-6 flex flex-wrap gap-2">
             <div className="chip">
               <span className="h-1.5 w-1.5 rounded-full bg-aqua-400" />
-              Hybrid intelligence — 7 deterministic algorithms + 3 generative features
+              Hybrid intelligence — {TOUCHPOINT_COUNTS.deterministic} deterministic + {TOUCHPOINT_COUNTS.generative} generative touchpoints
             </div>
             <div className="chip">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />

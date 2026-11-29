@@ -328,7 +328,7 @@ external AI service is contacted at all.
 |---|---|---|
 | **Problem Understanding & Relevance** | 15% | All 8 deliverables implemented. The brief’s three examples are runnable presets, shown side by side with their expected output — and they drove four real engine fixes |
 | **Product Functionality & Implementation** | 25% | Nine working surfaces, raw resume text → exportable week-by-week plan. Strict TypeScript, clean production build, integrity-audited data |
-| **AI Integration & Effectiveness** | 20% | 7 deterministic algorithms + 3 genuinely generative features, every touchpoint mapped and justified on **/ai**, with labelled fallbacks |
+| **AI Integration & Effectiveness** | 20% | 16 mapped touchpoints — 11 deterministic, 4 generative, 1 hybrid — each justified on **/ai** with its technique and its labelled fallback, plus a live provider probe |
 | **UI/UX** | 15% | One-click demo, Fit × Readiness map, live recomputation on every slider, keyboard-driven assessment, explainability surfaced rather than hidden |
 | **Innovation & Originality** | 10% | Open-world role synthesis · two-axis career map · adaptive forced-choice discovery · resume claim-risk cross-check · return-on-hours ranking · set-cover project selection · visible plan diffing · a JD analyser that tells you *not* to apply |
 | **Working Demonstration** | 15% | Video linked at the top; `DEMO_SCRIPT.md` is the shot-by-shot script |
