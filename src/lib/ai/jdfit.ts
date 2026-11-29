@@ -45,6 +45,9 @@ export interface JdFitReport {
   talkingPoints: string[];
   quickWins: { skillId: string; name: string; hours: number; resource?: { title: string; url: string } }[];
   seniorityFlag: string | null;
+  /** The level this posting is actually pitched at. */
+  band: "junior" | "mid" | "senior";
+  bandNote: string;
 }
 
 const MUST_CUES =
@@ -53,8 +56,39 @@ const NICE_CUES = /(nice[- ]to[- ]have|bonus|plus|preferred|good to have|desirab
 const SENIORITY =
   /\b(\d+)\+?\s*(?:-\s*\d+\s*)?(?:years|yrs)\b[^.]{0,30}?(?:experience|exp)\b/i;
 
+/**
+ * Postings are not all pitched at the same bar, and scoring an internship
+ * against a mid-level expectation is simply wrong. A "Data Analyst Intern,
+ * 0-1 years" listing was coming back as 28% / "not yet" for a student who was
+ * a reasonable candidate for exactly that job.
+ */
+const JUNIOR_CUES =
+  /\b(intern(ship)?|trainee|fresher|graduate (programme|program|role)|campus hire|entry[- ]level|0\s*[-–to]+\s*1\s*years?|no prior experience)\b/i;
+const SENIOR_CUES = /\b(senior|staff|principal|lead engineer|architect|head of)\b/i;
+
+type Band = "junior" | "mid" | "senior";
+
+function detectBand(text: string, years: number | null): Band {
+  if (SENIOR_CUES.test(text) || (years !== null && years >= 4)) return "senior";
+  if (JUNIOR_CUES.test(text) || (years !== null && years <= 1)) return "junior";
+  return "mid";
+}
+
+/** Proficiency the posting's own level actually expects. */
+const BAND_TARGETS: Record<Band, { must: number; nice: number }> = {
+  junior: { must: 56, nice: 42 },
+  mid: { must: 70, nice: 58 },
+  senior: { must: 80, nice: 66 },
+};
+
 function splitBlocks(text: string): { text: string; must: boolean; nice: boolean }[] {
-  const lines = text.split(/\n+/);
+  let lines = text.split(/\n+/).filter((l) => l.trim());
+  // A posting pasted without line breaks arrived as a single block, so the
+  // first "Must have:" cue swallowed the nice-to-haves with it. Fall back to
+  // sentence boundaries when the text has no useful structure.
+  if (lines.length < 3) {
+    lines = lines.flatMap((l) => l.split(/(?<=[.;:])\s+(?=[A-Z])/));
+  }
   const blocks: { text: string; must: boolean; nice: boolean }[] = [];
   let must = false;
   let nice = false;
@@ -77,9 +111,13 @@ function splitBlocks(text: string): { text: string; must: boolean; nice: boolean
 
 export function analyseJd(jdText: string, profile: Profile): JdFitReport {
   const blocks = splitBlocks(jdText);
+  const seniorityMatch = jdText.match(SENIORITY);
+  const years = seniorityMatch ? Number(seniorityMatch[1]) : null;
+  const band = detectBand(jdText, years);
+  const targets = BAND_TARGETS[band];
 
   // skillId -> accumulated weight
-  const acc = new Map<string, { weight: number; must: boolean; snippet: string; level: number }>();
+  const acc = new Map<string, { weight: number; must: boolean; onlyNice: boolean; snippet: string; level: number }>();
 
   for (const block of blocks) {
     const report = extractSkills(block.text, { semantic: block.text.length > 60 });
@@ -90,9 +128,16 @@ export function analyseJd(jdText: string, profile: Profile): JdFitReport {
       if (prev) {
         prev.weight += w;
         prev.must = prev.must || block.must;
+        prev.onlyNice = prev.onlyNice && block.nice && !block.must;
         if (!prev.snippet && e.snippet) prev.snippet = e.snippet;
       } else {
-        acc.set(e.skillId, { weight: w, must: block.must, snippet: e.snippet, level: e.level });
+        acc.set(e.skillId, {
+          weight: w,
+          must: block.must,
+          onlyNice: block.nice && !block.must,
+          snippet: e.snippet,
+          level: e.level,
+        });
       }
     }
   }
@@ -108,7 +153,7 @@ export function analyseJd(jdText: string, profile: Profile): JdFitReport {
     if (weight < 1.35 && !a.must) continue; // noise floor
     const state = profile.skills[skillId];
     const current = state?.level ?? 0;
-    const target = a.must ? 70 : 58;
+    const target = a.must ? targets.must : targets.nice;
     const attainment = Math.min(1, current / target);
     const deficit = Math.max(0, target - current);
     const hours = Math.round(skill.hours * (deficit / 70) * (1 + Math.max(0, (target - 55) / 100)));
@@ -118,7 +163,9 @@ export function analyseJd(jdText: string, profile: Profile): JdFitReport {
       name: skill.name,
       category: skill.category,
       weight,
-      mustHave: a.must || weight >= 3.6,
+      // A skill that only ever appeared under "nice to have" is never a
+      // must-have, however often it is repeated there.
+      mustHave: a.must || (weight >= 4.2 && !a.onlyNice),
       current,
       verified: Boolean(state?.verified),
       attainment: Number(attainment.toFixed(2)),
@@ -151,15 +198,24 @@ export function analyseJd(jdText: string, profile: Profile): JdFitReport {
       }
     : null;
 
+  // Entry-level postings hire on potential, senior ones on depth, so the same
+  // fit score should not produce the same verdict at both ends.
+  const CUTS: Record<Band, { now: number; prep: number; stretch: number }> = {
+    junior: { now: 62, prep: 45, stretch: 28 },
+    mid: { now: 72, prep: 55, stretch: 38 },
+    senior: { now: 78, prep: 62, stretch: 45 },
+  };
+  const cut = CUTS[band];
+
   let recommendation: JdFitReport["recommendation"];
   let verdict: string;
-  if (fitScore >= 72 && mustHaveGaps.length === 0) {
+  if (fitScore >= cut.now && mustHaveGaps.length === 0) {
     recommendation = "apply-now";
     verdict = `Apply today. You clear ${matched.length} of ${requirements.length} stated requirements including every must-have. Waiting until you feel "ready" costs you the role.`;
-  } else if (fitScore >= 55 && mustHaveGaps.length <= 1) {
+  } else if (fitScore >= cut.prep && mustHaveGaps.length <= 1) {
     recommendation = "apply-with-prep";
     verdict = `Apply, but close ${mustHaveGaps.length ? `**${mustHaveGaps[0].name}**` : "your weakest requirement"} first — it's roughly ${mustHaveGaps[0]?.hoursToClose ?? missing[0]?.hoursToClose ?? 0} hours of work, and it's the line a screener will stop on.`;
-  } else if (fitScore >= 38) {
+  } else if (fitScore >= cut.stretch) {
     recommendation = "stretch";
     verdict = `This is a stretch. You're missing ${mustHaveGaps.length} must-have${mustHaveGaps.length === 1 ? "" : "s"} (~${hoursToClose}h, ${weeksToClose} weeks at your pace). Apply anyway if you can get a referral — referrals survive gaps that cold applications don't.`;
   } else {
@@ -167,8 +223,6 @@ export function analyseJd(jdText: string, profile: Profile): JdFitReport {
     verdict = `Not yet, and that's a planning answer rather than a no. The gap is ~${hoursToClose} hours. Either target a nearer role for now or commit ${weeksToClose} weeks to this one deliberately.`;
   }
 
-  const seniorityMatch = jdText.match(SENIORITY);
-  const years = seniorityMatch ? Number(seniorityMatch[1]) : null;
   const seniorityFlag =
     years && years >= 3
       ? `The posting asks for ${years}+ years. As a student that's the biggest single filter here — a referral or a demonstrably equivalent portfolio is the only way through it, not a better resume.`
@@ -211,5 +265,12 @@ export function analyseJd(jdText: string, profile: Profile): JdFitReport {
     talkingPoints,
     quickWins,
     seniorityFlag,
+    band,
+    bandNote:
+      band === "junior"
+        ? "Scored against an entry-level bar — this posting is pitched at interns or freshers, so the expected proficiency is lower than a mid-level role."
+        : band === "senior"
+          ? "Scored against a senior bar. These postings expect depth, not potential."
+          : "Scored against a standard mid-level bar.",
   };
 }
