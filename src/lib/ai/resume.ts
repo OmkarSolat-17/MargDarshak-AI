@@ -253,7 +253,7 @@ export async function analyseResume(
       maxTokens: 1200,
       temperature: 0.4,
       json: true,
-      timeoutMs: 40_000,
+      timeoutMs: 24_000,
     });
 
     const parsed = result ? parseJson<{ rewritten: string; why: string }[]>(result.text) : null;

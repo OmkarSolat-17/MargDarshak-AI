@@ -215,7 +215,7 @@ export async function generateQuestions(
     maxTokens: 1700,
     temperature: 0.7,
     json: true,
-    timeoutMs: 40_000,
+    timeoutMs: 24_000,
   });
 
   if (!result) return { questions: fallback, source: "bank" };
@@ -356,7 +356,7 @@ export async function gradeAnswer(
     maxTokens: 1400,
     temperature: 0.35,
     json: true,
-    timeoutMs: 40_000,
+    timeoutMs: 24_000,
   });
 
   if (!result) return fallback;

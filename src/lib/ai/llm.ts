@@ -105,10 +105,22 @@ async function listGoogleModels(key: string): Promise<string[]> {
   return [];
 }
 
+/**
+ * Known-good default. Discovery costs a full round trip, and on serverless
+ * every cold instance pays it again — enough to push role synthesis past its
+ * timeout on the live deployment. So we assume this model and only discover
+ * if a call actually fails, which is the rare case rather than the default.
+ */
+const GOOGLE_DEFAULT = "gemini-3.5-flash";
+
 async function resolveGoogleModel(key: string): Promise<string> {
   if (cachedGoogleModel) return cachedGoogleModel;
   if (process.env.MARGDARSHAK_MODEL) {
     cachedGoogleModel = process.env.MARGDARSHAK_MODEL;
+    return cachedGoogleModel;
+  }
+  if (!process.env.MARGDARSHAK_DISCOVER_MODEL) {
+    cachedGoogleModel = GOOGLE_DEFAULT;
     return cachedGoogleModel;
   }
   const usable = await listGoogleModels(key);
@@ -231,6 +243,17 @@ export async function callLlm(opts: CallOpts): Promise<LlmResult | null> {
       // One of those landing mid-demo would be ugly, and they clear in a
       // second or two — so retry briefly, then fail over to the next
       // preferred model before giving up on the generative layer entirely.
+      // Assumed model rejected (renamed or revoked) — discover for real, once.
+      if (res.status === 404) {
+        const discovered = await nextGoogleModel(key, model);
+        if (discovered && discovered !== model) {
+          console.warn(`[margdarshak] ${model} unavailable, switching to ${discovered}`);
+          model = discovered;
+          cachedGoogleModel = discovered;
+          res = await send(true);
+        }
+      }
+
       let attempt = 0;
       while (TRANSIENT.has(res.status) && attempt < 2) {
         attempt++;

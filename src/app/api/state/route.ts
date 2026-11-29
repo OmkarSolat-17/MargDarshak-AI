@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
-import { withSession } from "@/lib/session";
+import { withSession, SEED_COOKIE } from "@/lib/session";
+import { seedDemo } from "@/lib/demoSeed";
 import { getProfile, getProgress } from "@/lib/db";
 import { emptyProfile } from "@/lib/profile";
 import { rankRoles, adjacentRoles } from "@/lib/ai/match";
@@ -17,8 +18,19 @@ export const dynamic = "force-dynamic";
  * means the whole app state is inspectable in a single network response.
  */
 export async function GET(req: NextRequest) {
+  const wasSeeded = req.cookies.get(SEED_COOKIE)?.value === "demo";
+
   return withSession(req, ({ userId }) => {
-    const profile = getProfile(userId) ?? emptyProfile(userId);
+    let profile = getProfile(userId) ?? emptyProfile(userId);
+
+    // This instance has no record of a session the cookie says was demo-seeded
+    // — a different serverless instance handled the seed. Rebuild it rather
+    // than showing an empty dashboard. Costs ~200ms and only ever fires for
+    // demo sessions.
+    if (!profile.onboarded && wasSeeded) {
+      seedDemo(userId);
+      profile = getProfile(userId) ?? profile;
+    }
     const progress = getProgress(userId);
     // No hard limit: a synthesised role must not silently push a built-in
     // one out of the career map.

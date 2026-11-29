@@ -253,7 +253,7 @@ export async function synthesizeRole(query: string): Promise<SynthesizedRole | n
     maxTokens: 1800,
     temperature: 0.3,
     json: true,
-    timeoutMs: 40_000,
+    timeoutMs: 24_000,
   });
 
   if (result) {
