@@ -9,7 +9,7 @@
     "start": "next start -H 0.0.0.0",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "seed": "node --experimental-strip-types scripts/seed.ts"
+    "verify": "curl -s http://localhost:3000/api/counts"
   },
   "dependencies": {
     "better-sqlite3": "^11.7.0",
