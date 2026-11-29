@@ -117,17 +117,50 @@ export function skillFit(profile: Profile, role: Role): SkillFitResult {
   return { coverage, penalty: Math.min(0.3, penalty), drivers };
 }
 
+/**
+ * Rarity of each interest tag across the taxonomy. Matching "ai" (4 roles)
+ * says far more about a student than matching "building" (half the catalogue).
+ */
+const TAG_IDF: Map<string, number> = (() => {
+  const df = new Map<string, number>();
+  for (const r of ROLES) for (const t of new Set(r.interestTags)) df.set(t, (df.get(t) ?? 0) + 1);
+  const idf = new Map<string, number>();
+  for (const [t, n] of df) idf.set(t, Math.log(ROLES.length / (1 + n)) + 0.35);
+  return idf;
+})();
+
+const tagWeight = (t: string) => TAG_IDF.get(t) ?? Math.log(ROLES.length) + 0.35;
+
+/**
+ * How well does this role serve what the student said they enjoy?
+ *
+ * The first version used plain recall over the role's tag set, which is
+ * structurally unfair: a student with two stated interests can never "cover" a
+ * role carrying five tags, so broad roles were penalised and a student who
+ * said "AI, problem solving" saw Game Developer outrank AI Engineer. Scoring
+ * from the student's side — what fraction of *their* interest mass this role
+ * satisfies, weighted by how distinctive each interest is — fixes that.
+ */
 export function interestFit(profile: Profile, role: Role): number {
-  const picked = new Set(profile.interests);
-  if (picked.size === 0) return 0.5;
-  const tags = role.interestTags;
-  let hits = 0;
-  for (const t of tags) if (picked.has(t)) hits++;
-  // Asymmetric: covering the role's tags matters more than the student
-  // happening to have extra interests.
-  const recall = tags.length ? hits / tags.length : 0;
-  const precision = hits / picked.size;
-  return Math.min(1, 0.72 * recall + 0.28 * precision * 2);
+  const picked = profile.interests;
+  if (picked.length === 0) return 0.5;
+  const tags = new Set(role.interestTags);
+
+  let matched = 0;
+  let total = 0;
+  for (const p of picked) {
+    const w = tagWeight(p);
+    total += w;
+    if (tags.has(p)) matched += w;
+  }
+  const studentCoverage = total > 0 ? matched / total : 0;
+
+  // A secondary nudge for roles that are *mostly* about what you like, rather
+  // than merely touching it.
+  const hits = role.interestTags.filter((t) => picked.includes(t)).length;
+  const roleCoverage = role.interestTags.length ? hits / role.interestTags.length : 0;
+
+  return Math.min(1, 0.78 * studentCoverage + 0.22 * roleCoverage);
 }
 
 /**
@@ -306,20 +339,45 @@ export const QUADRANT_META: Record<Quadrant, { label: string; blurb: string; col
   },
 };
 
-export function quadrantFor(fit: number, readiness: number): Quadrant {
-  const fitHigh = fit >= 55;
-  const readyHigh = readiness >= 45;
+/** Readiness at which a role stops being aspirational and starts being live. */
+const READY_CUT = 45;
+
+export function quadrantFor(fit: number, readiness: number, fitCut = 55): Quadrant {
+  const fitHigh = fit >= fitCut;
+  const readyHigh = readiness >= READY_CUT;
   if (fitHigh && readyHigh) return "pursue-now";
   if (fitHigh) return "build-toward";
   if (readyHigh) return "quick-win";
   return "not-for-you";
 }
 
+/**
+ * Quadrant boundaries are relative to each student's own spread, not absolute.
+ *
+ * Fit scores compress or spread depending on how many interests someone picked
+ * — a student who selected five interests can't score as highly on any single
+ * role as one who picked two. With a fixed cut-off, the five-interest student
+ * saw almost every role land in "not for you", which is both wrong and
+ * demoralising. Using their own distribution keeps the quadrants meaningful
+ * for everyone, with an absolute floor so a genuinely poor fit stays poor.
+ */
+function fitCutFor(fits: number[]): number {
+  if (fits.length === 0) return 55;
+  const sorted = [...fits].sort((a, b) => a - b);
+  const p62 = sorted[Math.floor(sorted.length * 0.62)] ?? 55;
+  return Math.max(38, Math.min(62, p62));
+}
+
 export function rankRoles(profile: Profile, limit = ROLES.length + 8): RoleMatch[] {
-  return allRolesFor(profile)
-    .map((r) => matchRole(profile, r))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
+  const matches = allRolesFor(profile).map((r) => matchRole(profile, r));
+  const cut = fitCutFor(matches.map((m) => m.fit));
+  for (const m of matches) m.quadrant = quadrantFor(m.fit, m.readiness, cut);
+  return matches.sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
+/** Single-role lookup that still gets a cohort-consistent quadrant. */
+export function matchRoleInContext(profile: Profile, roleId: string): RoleMatch | undefined {
+  return rankRoles(profile).find((m) => m.roleId === roleId);
 }
 
 /**

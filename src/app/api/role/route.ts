@@ -3,7 +3,7 @@ import { withSession } from "@/lib/session";
 import { getProfile } from "@/lib/db";
 import { emptyProfile } from "@/lib/profile";
 import { resolveRole } from "@/lib/roleRegistry";
-import { adjacentRoles, matchRole } from "@/lib/ai/match";
+import { adjacentRoles, matchRole, matchRoleInContext } from "@/lib/ai/match";
 import { analyseGap, compareRoles } from "@/lib/ai/gap";
 import { generateRoadmap } from "@/lib/ai/planner";
 import { PROJECTS } from "@/lib/data/projects";
@@ -19,7 +19,8 @@ export async function GET(req: NextRequest) {
     const role = resolveRole(profile, roleId);
     if (!role) return { error: "Unknown role" };
 
-    const match = matchRole(profile, role);
+    // Use the cohort-aware variant so the quadrant matches the career map.
+    const match = matchRoleInContext(profile, roleId) ?? matchRole(profile, role);
     const gap = analyseGap(profile, roleId);
     const roadmap = generateRoadmap(profile, roleId);
     const adjacent = adjacentRoles(roleId, 4).map((a) => ({

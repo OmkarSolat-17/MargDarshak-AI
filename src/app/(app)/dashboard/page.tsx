@@ -16,6 +16,7 @@ import {
 import { useApp } from "@/components/providers";
 import { Badge, Card, Empty, Meter, Ring, SectionTitle, Skeleton, Stat, cn } from "@/components/ui";
 import { CategoryBars, ProjectionChart, SkillRadar } from "@/components/charts";
+import { ScenarioRunner } from "@/components/ScenarioRunner";
 import { CATEGORY_META, SKILL_BY_ID, type SkillCategory } from "@/lib/data/skills";
 import { ROLE_BY_ID } from "@/lib/data/roles";
 
@@ -75,10 +76,10 @@ export default function DashboardPage() {
 
   if (!state?.profile.onboarded) {
     return (
-      <div className="mx-auto max-w-3xl pt-10">
+      <div className="mx-auto max-w-4xl space-y-4 pt-6">
         <Empty
           title="Nothing measured yet"
-          body="Trajectory works off evidence, so it needs something to read. Import a resume and a GitHub handle, or load a fully-populated demo student to see the whole product in ten seconds."
+          body="Trajectory works off evidence, so it needs something to read. Import a resume and a GitHub handle, load a fully-populated demo student, or run one of the problem statement's own examples."
           action={
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/onboarding" className="btn btn-primary">
@@ -91,6 +92,7 @@ export default function DashboardPage() {
             </div>
           }
         />
+        <ScenarioRunner />
       </div>
     );
   }
@@ -419,6 +421,8 @@ export default function DashboardPage() {
           </div>
         </Card>
       ) : null}
+
+      <ScenarioRunner compact />
 
       <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-mist-600">
         <Flame className="h-3 w-3" />
