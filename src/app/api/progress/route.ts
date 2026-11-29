@@ -3,6 +3,7 @@ import { withSession } from "@/lib/session";
 import { getProfile, getProgress, saveProgress } from "@/lib/db";
 import { emptyProfile } from "@/lib/profile";
 import { computeReadiness } from "@/lib/ai/readiness";
+import { recordSnapshot } from "@/lib/snapshot";
 import { PROJECT_BY_ID } from "@/lib/data/projects";
 import { applyEvidence } from "@/lib/profile";
 import { saveProfile } from "@/lib/db";
@@ -55,16 +56,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const readiness = computeReadiness(profile, progress, profile.targetRoleId ?? undefined);
-    const last = progress.history[progress.history.length - 1];
-    if (!last || Math.abs(last.readiness - readiness.score) >= 1) {
-      progress.history = [
-        ...progress.history,
-        { t: Date.now(), readiness: readiness.score, coverage: readiness.components[0]?.score ?? 0 },
-      ].slice(-80);
-    }
-
+    const reason = body.projectId
+      ? `${body.done ? "Shipped" : "Un-shipped"} ${PROJECT_BY_ID.get(body.projectId)?.title ?? "a project"}`
+      : `Task ${body.done ? "completed" : "reopened"}`;
     saveProgress(userId, progress);
-    return { progress, readiness, profile };
+    const { progress: next, diff } = recordSnapshot(userId, profile, reason, progress);
+    const readiness = computeReadiness(profile, next, profile.targetRoleId ?? undefined);
+    return { progress: next, readiness, profile, diff };
   });
 }

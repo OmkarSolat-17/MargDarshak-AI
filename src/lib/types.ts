@@ -204,6 +204,8 @@ export interface ProgressState {
   completedTasks: string[];
   completedProjects: string[];
   history: { t: number; readiness: number; coverage: number }[];
+  /** Plan snapshots, used to show the student what changed and why. */
+  snapshots?: import("./ai/diff").PlanSnapshot[];
 }
 
 export interface ExtractedEvidence {

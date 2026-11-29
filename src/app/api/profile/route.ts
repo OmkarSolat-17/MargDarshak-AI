@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { withSession } from "@/lib/session";
-import { getProfile, saveProfile, saveProgress, getProgress } from "@/lib/db";
+import { getProfile, saveProfile, getProgress } from "@/lib/db";
+import { recordSnapshot } from "@/lib/snapshot";
 import { applySelfReport, emptyProfile } from "@/lib/profile";
 import { computeReadiness } from "@/lib/ai/readiness";
 import type { Profile } from "@/lib/types";
@@ -50,18 +51,18 @@ export async function POST(req: NextRequest) {
 
     saveProfile(profile);
 
-    // Snapshot readiness so the progress chart has a real time series.
-    const progress = getProgress(userId);
-    const readiness = computeReadiness(profile, progress, profile.targetRoleId ?? undefined);
-    const last = progress.history[progress.history.length - 1];
-    if (!last || Math.abs(last.readiness - readiness.score) >= 1 || Date.now() - last.t > 60_000) {
-      progress.history = [
-        ...progress.history,
-        { t: Date.now(), readiness: readiness.score, coverage: readiness.components[0]?.score ?? 0 },
-      ].slice(-80);
-      saveProgress(userId, progress);
-    }
+    // Snapshot the plan so the student can see exactly what their change did.
+    const reason =
+      patch.targetRoleId !== undefined
+        ? "Changed target role"
+        : patch.hoursPerWeek !== undefined
+          ? `Weekly hours set to ${profile.hoursPerWeek}h`
+          : patch.horizonWeeks !== undefined
+            ? `Horizon set to ${profile.horizonWeeks} weeks`
+            : "Profile updated";
+    const { diff } = recordSnapshot(userId, profile, reason);
+    const readiness = computeReadiness(profile, getProgress(userId), profile.targetRoleId ?? undefined);
 
-    return { profile, readiness };
+    return { profile, readiness, diff };
   });
 }

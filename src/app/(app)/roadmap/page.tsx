@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers";
 import { Badge, Card, Empty, Meter, SectionTitle, Skeleton, Tooltip, cn } from "@/components/ui";
+import { PlanDiff } from "@/components/PlanDiff";
 import { PROJECT_BY_ID } from "@/lib/data/projects";
 import { CATEGORY_META, SKILL_BY_ID, type SkillCategory } from "@/lib/data/skills";
 
@@ -78,6 +79,8 @@ export default function RoadmapPage() {
 
   return (
     <div className="space-y-5">
+      {state.diff && <PlanDiff diff={state.diff} />}
+
       {/* --------------------------------------------------------- header */}
       <Card className="relative overflow-hidden p-6">
         <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-aqua-500/10 blur-3xl" />

@@ -5,6 +5,7 @@ import { getProfile, saveProfile, saveAssessment, getProgress, saveProgress } fr
 import { applyAssessment, emptyProfile } from "@/lib/profile";
 import { abilitiesFrom, selectNext, type AdaptiveState } from "@/lib/ai/irt";
 import { computeReadiness } from "@/lib/ai/readiness";
+import { recordSnapshot } from "@/lib/snapshot";
 import { resolveRole } from "@/lib/roleRegistry";
 import { TESTABLE_SKILLS, QUESTIONS_BY_SKILL } from "@/lib/data/questions";
 import { SKILL_BY_ID } from "@/lib/data/skills";
@@ -96,19 +97,15 @@ export async function POST(req: NextRequest) {
       };
       saveAssessment(userId, result);
 
-      const progress = getProgress(userId);
+      const { progress, diff } = recordSnapshot(userId, next, "Completed the adaptive assessment");
       const readiness = computeReadiness(next, progress, next.targetRoleId ?? undefined);
-      progress.history = [
-        ...progress.history,
-        { t: Date.now(), readiness: readiness.score, coverage: readiness.components[0]?.score ?? 0 },
-      ].slice(-80);
-      saveProgress(userId, progress);
 
       return {
         done: true,
         abilities,
         profile: next,
         readiness,
+        diff,
         summary: skillIds
           .filter((s) => abilities[s]?.items > 0)
           .map((s) => ({

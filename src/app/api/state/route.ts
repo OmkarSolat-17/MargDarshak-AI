@@ -8,6 +8,7 @@ import { computeReadiness, projectReadiness } from "@/lib/ai/readiness";
 import { generateRoadmap } from "@/lib/ai/planner";
 import { llmAvailable, detectProvider } from "@/lib/ai/llm";
 import { TESTABLE_SKILLS } from "@/lib/data/questions";
+import { latestDiff } from "@/lib/snapshot";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
       gap,
       roadmap,
       adjacent: targetRoleId ? adjacentRoles(targetRoleId, 4) : [],
+      diff: latestDiff(progress),
       projection: roadmap
         ? projectReadiness(readiness.score, Math.min(roadmap.totalWeeks, 26))
         : [],

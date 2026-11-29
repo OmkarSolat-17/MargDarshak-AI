@@ -9,6 +9,7 @@ import type {
   Roadmap,
 } from "@/lib/types";
 import type { GapAnalysis } from "@/lib/ai/gap";
+import type { PlanDiff } from "@/lib/ai/diff";
 
 export interface AppState {
   profile: Profile;
@@ -19,6 +20,7 @@ export interface AppState {
   gap: GapAnalysis | null;
   roadmap: Roadmap | null;
   adjacent: { roleId: string; overlap: number }[];
+  diff: PlanDiff | null;
   projection: { week: number; projected: number }[];
   engine: { llm: boolean; provider: string; testableSkills: number };
 }

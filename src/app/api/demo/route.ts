@@ -13,6 +13,7 @@ import { extractSkills } from "@/lib/ai/extract";
 import { abilitiesFrom, pCorrect, type AdaptiveState } from "@/lib/ai/irt";
 import { QUESTIONS_BY_SKILL } from "@/lib/data/questions";
 import { computeReadiness } from "@/lib/ai/readiness";
+import { recordSnapshot } from "@/lib/snapshot";
 import { rankRoles } from "@/lib/ai/match";
 import { DEMO_LATENT_THETA, DEMO_PROFILE, DEMO_RESUME } from "@/lib/data/demo";
 import type { AssessmentAnswer } from "@/lib/types";
@@ -137,6 +138,9 @@ export async function POST(req: NextRequest) {
     progress.completedTasks = [];
     progress.completedProjects = [];
     saveProgress(userId, progress);
+
+    // Baseline snapshot so the student's very first change produces a diff.
+    recordSnapshot(userId, profile, "Loaded demo student", progress);
 
     return {
       ok: true,

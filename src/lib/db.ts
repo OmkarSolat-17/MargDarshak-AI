@@ -99,7 +99,7 @@ export function deleteUser(userId: string): void {
 
 // ------------------------------------------------------------------ progress
 
-const EMPTY_PROGRESS: ProgressState = { completedTasks: [], completedProjects: [], history: [] };
+const EMPTY_PROGRESS: ProgressState = { completedTasks: [], completedProjects: [], history: [], snapshots: [] };
 
 export function getProgress(userId: string): ProgressState {
   const row = db().prepare("SELECT state FROM progress WHERE user_id = ?").get(userId) as

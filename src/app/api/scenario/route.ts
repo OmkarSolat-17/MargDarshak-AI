@@ -4,6 +4,7 @@ import { clearChat, getProgress, saveProfile, saveProgress } from "@/lib/db";
 import { applyEvidence, emptyProfile } from "@/lib/profile";
 import { extractSkills } from "@/lib/ai/extract";
 import { computeReadiness } from "@/lib/ai/readiness";
+import { recordSnapshot } from "@/lib/snapshot";
 import { rankRoles } from "@/lib/ai/match";
 import { analyseGap } from "@/lib/ai/gap";
 import { generateRoadmap } from "@/lib/ai/planner";
@@ -89,6 +90,8 @@ export async function POST(req: NextRequest) {
         `Horizon honoured: ${roadmap?.horizon.stageNow} → ${roadmap?.horizon.stageAtEnd}; ${roadmap?.horizon.deferred.length ?? 0} skills explicitly deferred`,
       );
     }
+
+    recordSnapshot(userId, profile, `Loaded ${scenario.label}`, progress);
 
     return {
       ok: true,

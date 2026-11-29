@@ -17,6 +17,7 @@ import { useApp } from "@/components/providers";
 import { Badge, Card, Empty, Meter, Ring, SectionTitle, Skeleton, Stat, cn } from "@/components/ui";
 import { CategoryBars, ProjectionChart, SkillRadar } from "@/components/charts";
 import { ScenarioRunner } from "@/components/ScenarioRunner";
+import { PlanDiff } from "@/components/PlanDiff";
 import { CATEGORY_META, SKILL_BY_ID, type SkillCategory } from "@/lib/data/skills";
 import { ROLE_BY_ID } from "@/lib/data/roles";
 
@@ -104,6 +105,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5">
+      {state.diff && <PlanDiff diff={state.diff} />}
+
       {/* ------------------------------------------------- readiness hero */}
       <Card className="relative overflow-hidden p-6">
         <div className="absolute -right-20 -top-28 h-64 w-64 rounded-full bg-volt-500/10 blur-3xl" />
