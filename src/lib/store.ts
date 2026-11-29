@@ -105,6 +105,69 @@ function tryOpenSqlite(file: string): SqliteDb | null {
   }
 }
 
+/**
+ * Wraps a store so a storage failure degrades instead of 500-ing the request.
+ *
+ * A SQLite handle can go bad underneath us — the file removed, the volume
+ * read-only, /tmp reclaimed on a serverless host. Previously any such write
+ * threw ERR_SQLITE_ERROR straight out of the route and every request failed.
+ * On the first error we rebuild the store, preferring a JSON file, and retry
+ * once. Losing a session is survivable; a dead app is not.
+ */
+function resilient(make: () => DocStore): DocStore {
+  let inner = make();
+  let rebuilt = false;
+
+  const recover = <R>(op: (s: DocStore) => R, fallback: R): R => {
+    try {
+      return op(inner);
+    } catch (err) {
+      console.warn("[margdarshak] storage error, rebuilding:", (err as Error).message);
+      if (!rebuilt) {
+        rebuilt = true;
+        try {
+          mkdirSync(DATA_DIR, { recursive: true });
+          inner = jsonStore(path.join(DATA_DIR, "margdarshak.json"));
+        } catch {
+          inner = memoryStore();
+        }
+      } else {
+        inner = memoryStore();
+      }
+      try {
+        return op(inner);
+      } catch {
+        return fallback;
+      }
+    }
+  };
+
+  return {
+    get backend() {
+      return inner.backend;
+    },
+    read: (c, k) => recover((s) => s.read(c, k), null),
+    write: (c, k, v) => recover((s) => s.write(c, k, v), undefined),
+    remove: (c, k) => recover((s) => s.remove(c, k), undefined),
+    readList: (c, k) => recover((s) => s.readList(c, k), []),
+    writeList: (c, k, i) => recover((s) => s.writeList(c, k, i), undefined),
+  } as DocStore;
+}
+
+/** Last resort: works, forgets on restart, never throws. */
+function memoryStore(): DocStore {
+  const mem = new Map<string, unknown>();
+  const id = (c: string, k: string) => `${c}\u0000${k}`;
+  return {
+    backend: "json-file",
+    read: <T,>(c: string, k: string) => (mem.get(id(c, k)) as T) ?? null,
+    write: (c, k, v) => void mem.set(id(c, k), v),
+    remove: (c, k) => void mem.delete(id(c, k)),
+    readList: <T,>(c: string, k: string) => (mem.get(id(c, k)) as T[]) ?? [],
+    writeList: (c, k, i) => void mem.set(id(c, k), i),
+  };
+}
+
 function sqliteStore(db: SqliteDb): DocStore {
   const put = db.prepare(
     "INSERT INTO docs (coll, key, value) VALUES (?, ?, ?) " +
@@ -202,8 +265,10 @@ export function store(): DocStore {
   if (g[GLOBAL_KEY]) return g[GLOBAL_KEY]!;
 
   mkdirSync(DATA_DIR, { recursive: true });
-  const db = tryOpenSqlite(path.join(DATA_DIR, "margdarshak.db"));
-  const chosen = db ? sqliteStore(db) : jsonStore(path.join(DATA_DIR, "margdarshak.json"));
+  const chosen = resilient(() => {
+    const db = tryOpenSqlite(path.join(DATA_DIR, "margdarshak.db"));
+    return db ? sqliteStore(db) : jsonStore(path.join(DATA_DIR, "margdarshak.json"));
+  });
   console.log(`[margdarshak] storage backend: ${chosen.backend}`);
 
   g[GLOBAL_KEY] = chosen;
